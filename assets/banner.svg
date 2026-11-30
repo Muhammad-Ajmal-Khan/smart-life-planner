@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="100%" height="220">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f3d22"/>
+      <stop offset="60%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#16a34a" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#dcfce7" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Card -->
+  <rect width="960" height="220" rx="16" fill="url(#bgGrad)"/>
+
+  <!-- Subtle Animated Mountain Silhouettes (Pakistan Northern Peaks) -->
+  <path d="M0 220 L130 145 L220 185 L350 120 L480 190 L610 135 L740 180 L870 115 L960 170 L960 220 Z"
+        fill="#ffffff" fill-opacity="0.05"/>
+  <path d="M0 220 L190 165 L310 200 L440 150 L590 205 L760 155 L960 200 L960 220 Z"
+        fill="#ffffff" fill-opacity="0.04"/>
+
+  <!-- Animated Pulse Ring (Live Status) -->
+  <circle cx="64" cy="54" r="6" fill="#16a34a"/>
+  <circle cx="64" cy="54" r="6" fill="none" stroke="#dcfce7" stroke-width="2">
+    <animate attributeName="r" values="6;16;6" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.9;0;0.9" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="80" y="59" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#dcfce7" letter-spacing="1.2">
+    LIVE ON PYTHONANYWHERE • FLASK + SQLITE + REPORTLAB
+  </text>
+
+  <!-- Main Title -->
+  <text x="56" y="114" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#ffffff" letter-spacing="-0.5">
+    SMART LIFE PLANNER
+  </text>
+
+  <!-- Subtitle -->
+  <text x="56" y="146" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" fill="#dcfce7">
+    Unified Pakistan Trip Planner &amp; Monthly PKR Budget Manager (Zero Double-Counting)
+  </text>
+
+  <!-- Animated Accent Sweep Line -->
+  <rect x="56" y="166" width="520" height="2.5" rx="2" fill="url(#accentLine)">
+    <animate attributeName="width" values="180;540;180" dur="4s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Right Feature Pills -->
+  <g transform="translate(650, 46)">
+    <rect width="256" height="36" rx="8" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="16" y="23" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff">
+      12 Pakistan Destinations • PKR
+    </text>
+  </g>
+  <g transform="translate(650, 92)">
+    <rect width="256" height="36" rx="8" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2"/>
+    <text x="16" y="23" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff">
+      4-State Budget Alert Engine
+    </text>
+  </g>
+  <g transform="translate(650, 138)">
+    <rect width="256" height="36" rx="8" fill="#d97706" fill-opacity="0.9"/>
+    <text x="16" y="23" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">
+      ReportLab PDF Reports • 10/10 QA
+    </text>
+  </g>
+</svg>
