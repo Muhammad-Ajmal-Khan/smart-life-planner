@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="100%" height="340">
+  <!-- Solid White Background for GitHub Dark & Light Mode -->
+  <rect width="1000" height="340" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <text x="28" y="36" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#111827">
+    Project Overview — Core Modules &amp; Responsibilities
+  </text>
+  <text x="28" y="56" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#6b7280">
+    Three integrated modules sharing a single-source SQLite database and exact PKR Decimal engine
+  </text>
+
+  <!-- Card 1: Module A (Pakistan Trip Planner) -->
+  <g transform="translate(28, 76)">
+    <rect width="302" height="240" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.2"/>
+    <rect width="302" height="38" rx="10" fill="#14532d"/>
+    <text x="16" y="24" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">
+      Module A: Pakistan Trip Planner
+    </text>
+
+    <text x="16" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">Files:</text>
+    <text x="58" y="60" font-family="Consolas, monospace" font-size="11" fill="#111827">trips.py, trip_service.py</text>
+
+    <text x="16" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#111827">Topic:</text>
+    <text x="62" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Dynamic Trip &amp; Cost Optimization</text>
+
+    <text x="16" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">Inputs:</text>
+    <text x="64" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Destination, Dates, Travelers, Cap</text>
+
+    <text x="16" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7c3aed">Rules:</text>
+    <text x="60" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">5-Cat Sum &lt;= Cap, No Double-Count</text>
+
+    <text x="16" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">Output:</text>
+    <text x="66" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Feasibility, Package Compare, PDF</text>
+
+    <rect x="16" y="178" width="270" height="46" rx="6" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="26" y="197" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#14532d">Concepts Used:</text>
+    <text x="26" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">12 Destinations, 1-Click Optimizer, FK SET NULL</text>
+  </g>
+
+  <!-- Card 2: Module B (Monthly Budget Manager) -->
+  <g transform="translate(349, 76)">
+    <rect width="302" height="240" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.2"/>
+    <rect width="302" height="38" rx="10" fill="#166534"/>
+    <text x="16" y="24" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">
+      Module B: Monthly Budget Manager
+    </text>
+
+    <text x="16" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">Files:</text>
+    <text x="58" y="60" font-family="Consolas, monospace" font-size="11" fill="#111827">budget.py, budget_service.py</text>
+
+    <text x="16" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#111827">Topic:</text>
+    <text x="62" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Personal PKR Ledger &amp; Alerts</text>
+
+    <text x="16" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">Inputs:</text>
+    <text x="64" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Income, Cap, Alert %, Expenses</text>
+
+    <text x="16" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7c3aed">Rules:</text>
+    <text x="60" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">NO_BUDGET, NORMAL, NEAR, OVER</text>
+
+    <text x="16" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">Output:</text>
+    <text x="66" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">KPIs, Donut Chart, Insights, PDF</text>
+
+    <rect x="16" y="178" width="270" height="46" rx="6" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="26" y="197" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Concepts Used:</text>
+    <text x="26" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">Half-open Dates, 9+ Categories, Decimal Math</text>
+  </g>
+
+  <!-- Card 3: Auth, Security & PDF Engine -->
+  <g transform="translate(670, 76)">
+    <rect width="302" height="240" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.2"/>
+    <rect width="302" height="38" rx="10" fill="#111827"/>
+    <text x="16" y="24" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">
+      Module C: Auth, IDOR &amp; PDF Engine
+    </text>
+
+    <text x="16" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">Files:</text>
+    <text x="58" y="60" font-family="Consolas, monospace" font-size="11" fill="#111827">auth.py, auth_service.py, pdf</text>
+
+    <text x="16" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#111827">Topic:</text>
+    <text x="62" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Session Security &amp; ReportLab</text>
+
+    <text x="16" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">Inputs:</text>
+    <text x="64" y="108" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">Credentials, Reset Token, Profile</text>
+
+    <text x="16" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7c3aed">Rules:</text>
+    <text x="60" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">SHA-256 30m Token, 404 on IDOR</text>
+
+    <text x="16" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">Output:</text>
+    <text x="66" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#374151">HttpOnly Cookie, PDF Statements</text>
+
+    <rect x="16" y="178" width="270" height="46" rx="6" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="26" y="197" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#111827">Concepts Used:</text>
+    <text x="26" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">Password Hashing, UUID PKs, ReportLab Flow</text>
+  </g>
+</svg>

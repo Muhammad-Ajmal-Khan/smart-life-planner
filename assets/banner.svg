@@ -1,68 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="100%" height="220">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" width="100%" height="260">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0f3d22"/>
-      <stop offset="60%" stop-color="#14532d"/>
+      <stop offset="55%" stop-color="#14532d"/>
       <stop offset="100%" stop-color="#166534"/>
     </linearGradient>
-    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="sweepLine" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#16a34a" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#dcfce7" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#dcfce7" stop-opacity="0.95"/>
       <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
     </linearGradient>
   </defs>
 
-  <!-- Background Card -->
-  <rect width="960" height="220" rx="16" fill="url(#bgGrad)"/>
+  <!-- Gradient Background -->
+  <rect width="1000" height="260" rx="14" fill="url(#bannerGrad)"/>
+  <path d="M0 260 L140 175 L240 215 L370 150 L500 220 L610 170 L610 260 Z" fill="#ffffff" fill-opacity="0.05"/>
 
-  <!-- Subtle Animated Mountain Silhouettes (Pakistan Northern Peaks) -->
-  <path d="M0 220 L130 145 L220 185 L350 120 L480 190 L610 135 L740 180 L870 115 L960 170 L960 220 Z"
-        fill="#ffffff" fill-opacity="0.05"/>
-  <path d="M0 220 L190 165 L310 200 L440 150 L590 205 L760 155 L960 200 L960 220 Z"
-        fill="#ffffff" fill-opacity="0.04"/>
-
-  <!-- Animated Pulse Ring (Live Status) -->
-  <circle cx="64" cy="54" r="6" fill="#16a34a"/>
-  <circle cx="64" cy="54" r="6" fill="none" stroke="#dcfce7" stroke-width="2">
-    <animate attributeName="r" values="6;16;6" dur="2.4s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0.9;0;0.9" dur="2.4s" repeatCount="indefinite"/>
+  <!-- Live Pulse Indicator -->
+  <circle cx="48" cy="42" r="5.5" fill="#16a34a"/>
+  <circle cx="48" cy="42" r="5.5" fill="none" stroke="#dcfce7" stroke-width="2">
+    <animate attributeName="r" values="5.5;14;5.5" dur="2.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.9;0;0.9" dur="2.2s" repeatCount="indefinite"/>
   </circle>
-  <text x="80" y="59" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#dcfce7" letter-spacing="1.2">
-    LIVE ON PYTHONANYWHERE • FLASK + SQLITE + REPORTLAB
+  <text x="64" y="46" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#dcfce7" letter-spacing="1">
+    LIVE AT TESTAKSTUDIO.PYTHONANYWHERE.COM
   </text>
 
-  <!-- Main Title -->
-  <text x="56" y="114" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" fill="#ffffff" letter-spacing="-0.5">
-    SMART LIFE PLANNER
+  <!-- Title & Subtitle -->
+  <text x="42" y="96" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="800" fill="#ffffff">
+    Smart Life Planner
+  </text>
+  <text x="42" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#dcfce7">
+    Pakistan Trip Planner &amp; Monthly PKR Personal Budget System (Zero Double-Counting)
   </text>
 
-  <!-- Subtitle -->
-  <text x="56" y="146" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" fill="#dcfce7">
-    Unified Pakistan Trip Planner &amp; Monthly PKR Budget Manager (Zero Double-Counting)
-  </text>
-
-  <!-- Animated Accent Sweep Line -->
-  <rect x="56" y="166" width="520" height="2.5" rx="2" fill="url(#accentLine)">
-    <animate attributeName="width" values="180;540;180" dur="4s" repeatCount="indefinite"/>
+  <!-- Animated Accent Line -->
+  <rect x="42" y="146" width="460" height="2.5" rx="2" fill="url(#sweepLine)">
+    <animate attributeName="width" values="180;480;180" dur="3.8s" repeatCount="indefinite"/>
   </rect>
 
-  <!-- Right Feature Pills -->
-  <g transform="translate(650, 46)">
-    <rect width="256" height="36" rx="8" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2"/>
-    <text x="16" y="23" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff">
-      12 Pakistan Destinations • PKR
-    </text>
+  <!-- Concept Chips -->
+  <g transform="translate(42, 168)">
+    <rect width="110" height="28" rx="14" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="55" y="18" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Flask + SQLite</text>
+
+    <rect x="120" width="122" height="28" rx="14" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="181" y="18" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Decimal PKR Math</text>
+
+    <rect x="252" width="126" height="28" rx="14" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="315" y="18" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">12 PK Destinations</text>
+
+    <rect x="388" width="126" height="28" rx="14" fill="#d97706"/>
+    <text x="451" y="18" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">ReportLab PDFs</text>
   </g>
-  <g transform="translate(650, 92)">
-    <rect width="256" height="36" rx="8" fill="#ffffff" fill-opacity="0.1" stroke="#ffffff" stroke-opacity="0.2"/>
-    <text x="16" y="23" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#ffffff">
-      4-State Budget Alert Engine
-    </text>
-  </g>
-  <g transform="translate(650, 138)">
-    <rect width="256" height="36" rx="8" fill="#d97706" fill-opacity="0.9"/>
-    <text x="16" y="23" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">
-      ReportLab PDF Reports • 10/10 QA
-    </text>
+
+  <text x="42" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#bbf7d0">
+    Author: Muhammad-Ajmal-Khan  •  10/10 Pytest Verified
+  </text>
+
+  <!-- Syntax-Highlighted Code Window -->
+  <g transform="translate(600, 30)">
+    <rect width="368" height="200" rx="10" fill="#111827" stroke="#374151" stroke-width="1.2"/>
+    <circle cx="18" cy="16" r="4.5" fill="#dc2626"/>
+    <circle cx="33" cy="16" r="4.5" fill="#d97706"/>
+    <circle cx="48" cy="16" r="4.5" fill="#16a34a"/>
+    <text x="184" y="20" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="#9ca3af">trip_service.py</text>
+    <line x1="0" y1="30" x2="368" y2="30" stroke="#1f2937"/>
+
+    <text x="14" y="52" font-family="Consolas, monospace" font-size="11.5" fill="#93c5fd">def <tspan fill="#fde68a">compute_trip_summary</tspan><tspan fill="#e5e7eb">(user_id, trip_id):</tspan></text>
+    <text x="14" y="72" font-family="Consolas, monospace" font-size="11.5" fill="#9ca3af">  # Single-source zero double-counting</text>
+    <text x="14" y="92" font-family="Consolas, monospace" font-size="11.5" fill="#e5e7eb">  est = <tspan fill="#86efac">sum</tspan>(item.estimated_amount)</text>
+    <text x="14" y="112" font-family="Consolas, monospace" font-size="11.5" fill="#e5e7eb">  act = <tspan fill="#86efac">sum</tspan>(exp.amount <tspan fill="#93c5fd">for</tspan> exp <tspan fill="#93c5fd">in</tspan> trip)</text>
+    <text x="14" y="132" font-family="Consolas, monospace" font-size="11.5" fill="#e5e7eb">  diff = trip.budget_cap - est</text>
+    <text x="14" y="152" font-family="Consolas, monospace" font-size="11.5" fill="#93c5fd">  return <tspan fill="#e5e7eb">{</tspan><tspan fill="#fca5a5">"within_budget"</tspan><tspan fill="#e5e7eb">: diff &gt;= 0,</tspan></text>
+    <text x="14" y="172" font-family="Consolas, monospace" font-size="11.5" fill="#e5e7eb">          <tspan fill="#fca5a5">"remaining_cap"</tspan><tspan fill="#e5e7eb">: cap - act}</tspan></text>
   </g>
 </svg>

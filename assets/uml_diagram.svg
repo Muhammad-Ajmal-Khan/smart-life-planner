@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="100%" height="440">
+  <defs>
+    <marker id="arrU" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#14532d"/>
+    </marker>
+  </defs>
+
+  <!-- Solid White Background -->
+  <rect width="1000" height="440" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#111827">
+    UML Entity-Relationship &amp; Class Model (9 Normalized SQLite Tables)
+  </text>
+
+  <!-- USERS -->
+  <g transform="translate(380, 56)">
+    <rect width="240" height="122" rx="8" fill="#f9fafb" stroke="#14532d" stroke-width="1.5"/>
+    <rect width="240" height="28" rx="8" fill="#14532d"/>
+    <text x="120" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">User (users)</text>
+    <text x="12" y="46" font-family="Consolas, monospace" font-size="11" fill="#111827">PK id : UUID (String 36)</text>
+    <text x="12" y="64" font-family="Consolas, monospace" font-size="11" fill="#374151">   name, email (unique)</text>
+    <text x="12" y="82" font-family="Consolas, monospace" font-size="11" fill="#374151">   password_hash, role</text>
+    <text x="12" y="100" font-family="Consolas, monospace" font-size="11" fill="#374151">   marital_status</text>
+  </g>
+
+  <!-- PASSWORD_RESET_TOKENS -->
+  <g transform="translate(700, 56)">
+    <rect width="260" height="96" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.2"/>
+    <rect width="260" height="28" rx="8" fill="#374151"/>
+    <text x="130" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">PasswordResetToken</text>
+    <text x="12" y="46" font-family="Consolas, monospace" font-size="11" fill="#111827">PK id | FK user_id</text>
+    <text x="12" y="64" font-family="Consolas, monospace" font-size="11" fill="#374151">   token_hash (SHA-256)</text>
+    <text x="12" y="82" font-family="Consolas, monospace" font-size="11" fill="#374151">   expires_at (30m), used_at</text>
+  </g>
+
+  <!-- BUDGETS & INCOME -->
+  <g transform="translate(36, 56)">
+    <rect width="270" height="122" rx="8" fill="#f9fafb" stroke="#166534" stroke-width="1.5"/>
+    <rect width="270" height="28" rx="8" fill="#166534"/>
+    <text x="135" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Budget &amp; IncomeRecord</text>
+    <text x="12" y="46" font-family="Consolas, monospace" font-size="11" fill="#111827">PK id | FK user_id</text>
+    <text x="12" y="64" font-family="Consolas, monospace" font-size="11" fill="#374151">   year, month (unique)</text>
+    <text x="12" y="82" font-family="Consolas, monospace" font-size="11" fill="#374151">   budget_amount, income_amount</text>
+    <text x="12" y="100" font-family="Consolas, monospace" font-size="11" fill="#374151">   alert_threshold_percent (80%)</text>
+  </g>
+
+  <!-- CATEGORIES & LIMITS -->
+  <g transform="translate(36, 226)">
+    <rect width="270" height="120" rx="8" fill="#f9fafb" stroke="#15803d" stroke-width="1.5"/>
+    <rect width="270" height="28" rx="8" fill="#15803d"/>
+    <text x="135" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Category &amp; CategoryLimit</text>
+    <text x="12" y="46" font-family="Consolas, monospace" font-size="11" fill="#111827">PK id | FK user_id (NULL=default)</text>
+    <text x="12" y="64" font-family="Consolas, monospace" font-size="11" fill="#374151">   name (9 starter + custom)</text>
+    <text x="12" y="82" font-family="Consolas, monospace" font-size="11" fill="#374151">   is_default, is_active</text>
+    <text x="12" y="100" font-family="Consolas, monospace" font-size="11" fill="#374151">   limit_amount (per month)</text>
+  </g>
+
+  <!-- EXPENSES (SINGLE SOURCE) -->
+  <g transform="translate(370, 226)">
+    <rect width="260" height="138" rx="8" fill="#f3faf5" stroke="#14532d" stroke-width="2"/>
+    <rect width="260" height="28" rx="8" fill="#14532d"/>
+    <text x="130" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Expense (Single-Source Ledger)</text>
+    <text x="12" y="46" font-family="Consolas, monospace" font-size="11" fill="#111827">PK id | FK user_id</text>
+    <text x="12" y="64" font-family="Consolas, monospace" font-size="11" fill="#111827">FK category_id (RESTRICT)</text>
+    <text x="12" y="82" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#b45309">FK trip_id (NULL | SET NULL)</text>
+    <text x="12" y="100" font-family="Consolas, monospace" font-size="11" fill="#374151">   amount : NUMERIC(12, 2)</text>
+    <text x="12" y="118" font-family="Consolas, monospace" font-size="11" fill="#374151">   expense_date, note</text>
+  </g>
+
+  <!-- TRIPS & TRIP BUDGET ITEMS & DESTINATIONS -->
+  <g transform="translate(700, 198)">
+    <rect width="260" height="166" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <rect width="260" height="28" rx="8" fill="#b45309"/>
+    <text x="130" y="19" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Trip, TripBudgetItem &amp; Dest</text>
+    <text x="12" y="46" font-family="Consolas, monospace" font-size="11" fill="#111827">PK id | FK user_id, dest_id</text>
+    <text x="12" y="64" font-family="Consolas, monospace" font-size="11" fill="#374151">   destination, dates, travelers</text>
+    <text x="12" y="82" font-family="Consolas, monospace" font-size="11" fill="#374151">   budget_cap, status, confirmed</text>
+    <text x="12" y="100" font-family="Consolas, monospace" font-size="11" fill="#92400e">   TripBudgetItem (5 categories)</text>
+    <text x="12" y="118" font-family="Consolas, monospace" font-size="11" fill="#374151">   Destination (12 PK benchmarks)</text>
+    <text x="12" y="142" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#92400e">   Pre-trip estimates != monthly spend</text>
+  </g>
+
+  <!-- Relationship Lines -->
+  <line x1="380" y1="106" x2="311" y2="106" stroke="#14532d" stroke-width="1.5" marker-end="url(#arrU)"/>
+  <line x1="620" y1="100" x2="695" y2="100" stroke="#14532d" stroke-width="1.5" marker-end="url(#arrU)"/>
+  <line x1="500" y1="178" x2="500" y2="221" stroke="#14532d" stroke-width="1.5" marker-end="url(#arrU)"/>
+  <line x1="306" y1="286" x2="365" y2="286" stroke="#14532d" stroke-width="1.5" marker-end="url(#arrU)"/>
+  <line x1="700" y1="286" x2="635" y2="286" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrU)"/>
+
+  <text x="28" y="410" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#4b5563">
+    Cardinality: 1 User → N Budgets, N IncomeRecords, N Custom Categories, N Expenses, N Trips | 1 Trip → 5 TripBudgetItems &amp; N Linked Expenses
+  </text>
+</svg>

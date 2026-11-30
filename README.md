@@ -1,185 +1,245 @@
-<div align="center">
+<p align="center"><img src="assets/banner.svg" alt="banner" width="100%"></p>
 
-![Smart Life Planner Animated Banner](assets/banner.svg)
-
-# Smart Life Planner
-### Pakistan Trip Planner & Monthly PKR Personal Budget System
-
-**Author:** [Muhammad-Ajmal-Khan](https://github.com/Muhammad-Ajmal-Khan)  
-**Live Preview:** https://testakstudio.pythonanywhere.com/
-
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-PythonAnywhere-14532D?style=for-the-badge)](https://testakstudio.pythonanywhere.com/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-166534?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-3.0.3-111827?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-9%20Tables-15803d?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Tests](https://img.shields.io/badge/Pytest-10%2F10%20Passed-16a34a?style=for-the-badge)](tests/)
-
-</div>
+> **Live Application:** **[https://testakstudio.pythonanywhere.com/](https://testakstudio.pythonanywhere.com/)**  
+> **Author:** **Muhammad-Ajmal-Khan** | **GitHub:** [Muhammad-Ajmal-Khan](https://github.com/Muhammad-Ajmal-Khan)
 
 ---
 
-## 1. Live Application & Visual Output Preview
+## 1. Project Overview
 
-> **Try it Live:** Visit **[https://testakstudio.pythonanywhere.com/](https://testakstudio.pythonanywhere.com/)** to explore the 12 Pakistani destinations, run the live PKR Trip Cost Estimator, create a personal account, manage monthly budgets, and download ReportLab PDF statements.
+**Smart Life Planner** is an independent, full-stack Python **Flask** + **SQLite** + **ReportLab** web application built for everyday users in Pakistan using **PKR (Pakistani Rupee)** as the native currency. It unifies personal monthly budgeting with dynamic Pakistan trip planning through a single-source ledger that prevents double-counting.
 
-![Smart Life Planner Dashboard & Trip Output Preview](assets/dashboard_preview.svg)
+| Module / Task | Core Files | Topic |
+| :--- | :--- | :--- |
+| **Module A: Pakistan Trip Planner** | `app/blueprints/trips.py`, `app/services/trip_service.py`, `app/models/trip.py` | 12 Pakistan destinations, 5-category cost estimator, tier/transport comparator, 1-Click Auto-Optimizer & feasibility |
+| **Module B: Monthly Budget Manager** | `app/blueprints/budget.py`, `app/services/budget_service.py`, `app/models/budget.py` | Monthly PKR budget & income, 9 starter + custom categories, category limits, 4-state alert machine, insights |
+| **Module C: Auth, Security & PDF Engine** | `app/blueprints/auth.py`, `app/services/auth_service.py`, `app/services/pdf_service.py` | `HttpOnly` sessions, 30-min SHA-256 reset tokens, IDOR defense, ReportLab PDF statements |
 
----
-
-## 2. Topic Key Points & Core Engineering Concepts
-
-1. **Single-Source Zero Double-Counting Ledger**:
-   - Pre-trip cost estimates live in `trip_budget_items` across 5 travel categories (`Transport`, `Accommodation`, `Food`, `Activities`, `Other`) and **never** deduct from monthly household spending.
-   - Actual trip payments are logged once in `expenses` with `trip_id` attached—counting **once** in the Monthly Dashboard while simultaneously updating the Trip Summary (`ON DELETE SET NULL` preserves monthly history if a trip is deleted).
-2. **Exact Fixed-Decimal PKR Arithmetic**:
-   - All monetary columns use `NUMERIC(12, 2)` paired with Python `Decimal` (`ROUND_HALF_UP`), eliminating binary floating-point rounding drift.
-3. **4-State Configurable Budget Alert Machine**:
-   - `NO_BUDGET` (graceful expense logging before setting a budget) → `NORMAL` (Emerald) → `NEAR_LIMIT` (Amber banner at user-configured threshold %, default `80%`) → `OVER_BUDGET` (Red banner showing exact PKR excess).
-4. **Pakistan-First Domain Design**:
-   - Pre-seeded with **9 Pakistan-household starter categories** (*Food, Groceries, Home Rent, Bills, Medical, Transport, Education, Shopping, Other*) + private custom categories, and **12 curated Pakistani travel destinations** (*Hunza, Skardu, Swat, Murree, Naran, Neelum Valley, Fairy Meadows, Lahore, Karachi, Gwadar, Chitral, Ziarat*).
-5. **Client-Local Date Isolation (`YYYY-MM-DD`)**:
-   - Half-open month queries (`expense_date >= YYYY-MM-01 AND expense_date < next_month_01`) prevent UTC+5 midnight day-shift and leap-year February boundary bugs.
-6. **1-Click Trip Budget Optimizer & Feasibility Check**:
-   - Evaluates `Estimated Trip Cost <= budget_cap` (`Within Budget` vs. `Over Budget`) and can automatically scale/rebalance the 5 travel categories to fit within `96%` of the user's PKR cap.
-7. **Tenant Isolation & Security (IDOR Defense)**:
-   - Password hashing via `werkzeug.security`, `HttpOnly` rotating session cookies, 30-minute single-use SHA-256 password reset tokens, and strict `user_id` ownership verification on every route.
+<p align="center"><img src="assets/overview.svg" alt="Project Overview" width="100%"></p>
 
 ---
 
-## 3. System Architecture & Database Diagram
-
-![Smart Life Planner System Architecture](assets/architecture.svg)
-
-### Entity Relationship Overview (9 Normalized SQLite Tables)
-
-```mermaid
-erDiagram
-    USERS ||--o{ PASSWORD_RESET_TOKENS : "requests"
-    USERS ||--o{ BUDGETS : "configures"
-    USERS ||--o{ INCOME_RECORDS : "earns"
-    USERS ||--o{ CATEGORIES : "creates custom"
-    USERS ||--o{ CATEGORY_BUDGET_LIMITS : "sets caps"
-    USERS ||--o{ EXPENSES : "logs"
-    USERS ||--o{ TRIPS : "plans"
-    DESTINATIONS ||--o{ TRIPS : "benchmarks"
-    CATEGORIES ||--o{ EXPENSES : "classifies"
-    TRIPS ||--o{ TRIP_BUDGET_ITEMS : "5-category estimates"
-    TRIPS ||--o{ EXPENSES : "links actual spend (SET NULL)"
-```
-
----
-
-## 4. Folder Structure
+## 2. Folder Structure
 
 ```text
 smart-life-planner/
-├── assets/                          # Animated SVG banner, architecture & preview diagrams
-│   ├── banner.svg
-│   ├── architecture.svg
-│   └── dashboard_preview.svg
+├── assets/
+│   ├── banner.svg                 # Animated SVG project banner with code preview
+│   ├── overview.svg               # Module overview cards
+│   ├── trip_planner_flow.svg      # Module A flowchart
+│   ├── budget_manager_flow.svg    # Module B flowchart
+│   └── uml_diagram.svg            # 9-table ER & class model diagram
 ├── app/
-│   ├── __init__.py                  # Flask Application Factory, Jinja2 filters, DB init & seeding
-│   ├── config.py                    # Development, Testing, and Production configs
-│   ├── extensions.py                # SQLAlchemy, SQLite PRAGMA foreign_keys=ON, PKR Decimal helpers
-│   ├── models/                      # 9 SQLite models (user.py, budget.py, trip.py)
-│   ├── services/                    # Business logic (auth, budget, trip, seed, ReportLab PDF)
-│   ├── blueprints/                  # Modular routes (main, auth, budget, trips, api)
-│   ├── templates/                   # 20 responsive HTML5/Jinja2 templates
+│   ├── __init__.py                # Flask Application Factory, Jinja2 filters & DB seeding
+│   ├── config.py                  # Development, Testing & Production configs
+│   ├── extensions.py              # SQLAlchemy, SQLite PRAGMA foreign_keys=ON & Decimal PKR helpers
+│   ├── models/
+│   │   ├── user.py                # User & PasswordResetToken
+│   │   ├── budget.py              # Budget, IncomeRecord, Category, CategoryBudgetLimit, Expense
+│   │   └── trip.py                # Destination, Trip, TripBudgetItem
+│   ├── services/
+│   │   ├── seed_service.py        # Seeds 9 Pakistan categories & 12 Pakistan destinations
+│   │   ├── auth_service.py        # Hashing, sessions, SHA-256 tokens, profile updates
+│   │   ├── budget_service.py      # Decimal aggregations, 4-state alert engine, insights
+│   │   ├── trip_service.py        # Cost calculator, comparator, 1-Click optimizer, feasibility
+│   │   └── pdf_service.py         # ReportLab Monthly & Trip PDF generators
+│   ├── blueprints/                # main.py, auth.py, budget.py, trips.py, api.py
+│   ├── templates/                 # 20 responsive HTML5 / Jinja2 templates
 │   └── static/
-│       ├── css/main.css             # Minimalist Emerald (#14532D) responsive design system
-│       └── js/app.js                # Client-local dates, live calculators, SVG donut chart, modals
-├── tests/                           # Automated Pytest verification suite (10/10 passing)
-│   ├── conftest.py
-│   ├── test_auth.py
-│   ├── test_budget.py
-│   ├── test_trips.py
-│   └── test_pdf.py
-├── run.py                           # Local development entry point
-├── wsgi.py                          # PythonAnywhere WSGI entry point
-├── requirements.txt                 # Pinned Python dependencies
-├── .env.example                     # Safe environment variable template
-├── .gitignore                       # Excludes .env, *.db, caches & local artifacts
+│       ├── css/main.css           # Minimalist Emerald (#14532D) responsive design system
+│       └── js/app.js              # Client-local dates, live calculators, SVG donut, modals
+├── tests/
+│   ├── conftest.py                # Isolated in-memory SQLite fixtures
+│   ├── test_auth.py               # Auth, reset token & profile tests
+│   ├── test_budget.py             # Budget math, Worked PKR Example & zero double-counting tests
+│   ├── test_trips.py              # Destination explorer, optimizer & IDOR tests
+│   └── test_pdf.py                # ReportLab PDF generation tests
+├── run.py                         # Local development server entry point
+├── wsgi.py                        # PythonAnywhere WSGI entry point
+├── requirements.txt               # Pinned dependencies
+├── .env.example                   # Environment variable template
+├── .gitignore                     # Excludes .env, *.db, .packages/, caches & reference_docs/
 └── README.md
 ```
 
 ---
 
-## 5. Installation, Git & How to Use
+## 3. Module Breakdown
 
-### Local Installation & Execution
+### Module A: Pakistan Trip Planner
+
+#### Summary
+Provides a public and authenticated **Pakistan Destination Explorer** (`12` curated destinations across Gilgit-Baltistan, KP, AJK, Punjab, Sindh, and Balochistan), a live trip cost calculator, a **5-category atomic cost estimator** (`Transport`, `Accommodation`, `Food`, `Activities`, `Other`), a travel tier & transport comparator, a **1-Click Budget Optimizer**, and downloadable **ReportLab Trip PDF** reports.
+
+#### Rules & Requirements
+- `travelers >= 1`, `budget_cap > 0`, `alert_threshold_percent` in `1..100`, and `end_date >= start_date`.
+- Pre-trip estimates are stored in `trip_budget_items` and **never** affect monthly household spending.
+- Actual trip payments are stored once in `expenses` with `trip_id` linked (**Zero Double-Counting**).
+- Feasibility evaluates `Estimated Trip Cost <= budget_cap` (`Within Budget` vs. `Over Budget`).
+
+#### Program Flow
+<p align="center"><img src="assets/trip_planner_flow.svg" alt="Pakistan Trip Planner Flow" width="100%"></p>
+
+#### Code Methods Description
+| Method / Function | Purpose |
+| :--- | :--- |
+| `calculate_destination_estimate()` | Computes 5-category PKR breakdown from destination benchmarks, days, travelers, style & transport |
+| `compare_travel_options_for_trip()` | Compares Economy/Standard/Comfort & Bus/Car/Air packages against `trip.budget_cap` |
+| `upsert_trip_budget_items()` | Atomically saves all 5 travel cost estimates inside a single database transaction |
+| `optimize_trip_budget_to_cap()` | Scales/rebalances 5 travel categories to fit within `96%` of `budget_cap` (4% emergency buffer) |
+| `compute_trip_summary()` | Reconciles pre-trip estimates with single-source `expenses.trip_id` actuals |
+
+#### Input Validation & Expected Results
+- Rejects negative/zero `budget_cap`, invalid date ranges (`end_date < start_date`), and `travelers < 1` with clear HTTP 400 error banners.
+- Produces exact PKR variance, `Within Budget` / `Over Budget` status, visual comparison bars, and a downloadable PDF report.
+
+---
+
+### Module B: Monthly Budget Manager
+
+#### Summary
+Provides a protected personal financial workspace with monthly PKR budget caps, base + itemized monthly income records, **9 Pakistan-household starter categories** (*Food, Groceries, Home Rent, Bills, Medical, Transport, Education, Shopping, Other*) plus private custom categories, per-category monthly limits, and **ReportLab Monthly Financial Statement PDFs**.
+
+#### Rules & Requirements
+- One unique budget per `(user_id, year, month)` with exact `NUMERIC(12, 2)` / `Decimal` arithmetic.
+- Half-open month window `[YYYY-MM-01, next_month_01)` prevents 30/31-day and leap-year February bugs.
+- 4-State Alert Machine: `NO_BUDGET` → `NORMAL` → `NEAR_LIMIT` (Amber at user-set %) → `OVER_BUDGET` (Red > 100%).
+- Deleting a trip triggers `ON DELETE SET NULL` on `expenses.trip_id`, preserving historical monthly totals.
+
+#### Program Flow
+<p align="center"><img src="assets/budget_manager_flow.svg" alt="Monthly Budget Manager Flow" width="100%"></p>
+
+#### Code Methods Description
+| Method / Function | Purpose |
+| :--- | :--- |
+| `get_month_window()` | Computes half-open `[start_date, next_month_start)` range for exact monthly SQL queries |
+| `upsert_monthly_budget()` | Creates/updates monthly PKR cap, optional income, and custom `alert_threshold_percent` |
+| `create_custom_category()` | Creates private user-scoped category with case-insensitive duplicate protection (`409`) |
+| `create_expense()` / `update_expense()` | Validates positive amount, category/trip ownership (IDOR defense), and client-local date |
+| `compute_monthly_summary()` | Dynamically computes total spent, routine vs. trip spend, net savings, alerts & insights |
+
+#### Input Validation & Expected Results
+- Rejects `amount <= 0`, invalid `YYYY-MM-DD` dates, and cross-user `category_id` / `trip_id` references.
+- Computes real-time KPIs, SVG Donut Chart proportions, category limit warnings, and downloadable PDF statements.
+
+---
+
+### Module C: Authentication, Security & ReportLab PDF Engine
+
+#### Summary
+Handles 3-field registration, login/logout with `HttpOnly` session cookies, 30-minute single-use **SHA-256** password reset tokens, in-app password change, optional lifestyle profile context (`role`, `marital_status`), strict tenant isolation (`404` on unowned records), and server-side **ReportLab** PDF generation.
+
+#### Code Methods Description
+| Method / Function | Purpose |
+| :--- | :--- |
+| `register_user()` / `authenticate_user()` | Validates input, hashes passwords via `werkzeug.security`, normalizes email to lowercase |
+| `create_password_reset_token()` / `reset_password_with_token()` | Generates 30-min single-use SHA-256 hashed tokens and invalidates immediately after use |
+| `generate_monthly_budget_pdf()` / `generate_trip_report_pdf()` | Builds publication-grade ReportLab A4 PDF documents in memory (`application/pdf`) |
+
+---
+
+## 4. UML Diagram
+
+We chose a **Unified Entity-Relationship & Class Model (`uml_diagram.svg`)** because Smart Life Planner is a database-backed Flask application whose core integrity depends on UUID foreign keys, single-source `expenses.trip_id` linkage, and 9 normalized SQLite tables.
+
+<p align="center"><img src="assets/uml_diagram.svg" alt="UML ER Diagram" width="100%"></p>
+
+---
+
+## 5. Concepts and Techniques Used
+
+- **Modular Flask Application Factory & Blueprints**: Clean separation across `main`, `auth`, `budget`, `trips`, and `api` blueprints.
+- **Service-Layer Architecture**: Domain calculations, optimization, and PDF generation isolated in `app/services/`.
+- **Exact Fixed-Decimal Monetary Math**: `NUMERIC(12, 2)` and Python `Decimal` (`ROUND_HALF_UP`) for zero floating-point drift.
+- **Single-Source Relational Integrity**: SQLite `PRAGMA foreign_keys=ON` with `ON DELETE CASCADE`, `RESTRICT`, and `SET NULL`.
+- **Responsive Minimalist UI**: Custom CSS3 design system (`360px` mobile to `1440px` desktop) + Vanilla JS SVG Donut Charts.
+- **Automated Regression Testing**: Isolated in-memory SQLite Pytest fixtures covering math, security, and PDFs.
+
+---
+
+## 6. How to Run
+
+### Live Website
+- Open directly in your browser: **https://testakstudio.pythonanywhere.com/**
+
+### Local Execution
+**Prerequisites:** Python `3.10+`
+
 ```bash
-# 1. Clone the repository
+# 1. Clone repository
 git clone https://github.com/Muhammad-Ajmal-Khan/smart-life-planner.git
 cd smart-life-planner
 
-# 2. Create & activate virtual environment
+# 2. Create and activate virtual environment
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 # macOS / Linux:
 source .venv/bin/activate
 
-# 3. Install dependencies & run
+# 3. Install dependencies and start server
 pip install -r requirements.txt
 python run.py
 ```
-Open `http://127.0.0.1:5000` in your browser. The SQLite database (`smart_life_planner.db`), 9 default categories, and 12 Pakistan destinations are automatically initialized on first startup.
 
-### Git Push Workflow (Updating Your Repository)
+**Alternative Run Commands:**
 ```bash
-git add .
-git commit -m "Update README with live link, assets, diagrams, and test results"
-git push origin main
+py run.py              # Windows Python Launcher
+python3 run.py         # macOS / Linux
+pytest -v              # Run automated test suite
 ```
 
-### How to Use Smart Life Planner
-1. **Explore Pakistan Destinations (`/destinations`)**: Browse 12 destinations with seasonal tips, daily Economy/Standard/Comfort benchmarks, and Bus/Car/Air comparisons.
-2. **Create Account (`/auth/register`)**: Fast 3-field sign-up (`Name`, `Email`, `Password`) with optional `Role` and `Marital Status`.
-3. **Configure Monthly Budget (`/budget`)**: Set your monthly PKR cap, optional monthly income/extra income records, and custom alert threshold %.
-4. **Log Daily or Trip Expenses (`/expenses/new`)**: Enter PKR amount, category, local date, and optionally link to a Pakistan trip.
-5. **Plan & Optimize Trips (`/trips/new` → `/trips/<id>/estimate`)**: Estimate the 5 travel categories, compare travel tiers, click **Auto-Optimize** if over cap, confirm your trip, and export **ReportLab PDF Reports** (`/reports/monthly/<year>/<month>/pdf` & `/trips/<id>/report.pdf`).
+---
+
+## 7. Sample Execution
+
+### Case 1 (Success — Worked PKR Verification & Zero Double-Counting)
+- **Setup:** Monthly Budget = `PKR 100,000.00`, Income = `PKR 140,000.00`, Alert Threshold = `80%`.
+- **Routine Expense:** `PKR 55,000.00` (Groceries).
+- **Swat Trip Plan:** Cap = `PKR 35,000.00`, 5-category estimates = `PKR 34,000.00` → **`Within Budget` (`+PKR 1,000.00` buffer)**.
+- **Actual Trip Expense:** `PKR 31,000.00` linked via `trip_id`.
+- **Real Output (`/api/v1/dashboard/summary`):**
+  - `total_spent`: `"86000.00"` (`55,000 + 31,000` counted once!)
+  - `utilization_percent`: `"86.0"` → **`alert_state`: `"NEAR_LIMIT"`**
+  - `remaining_budget`: `"14000.00"` | `net_savings`: `"54000.00"`
+
+### Case 2 (Edge / Failure Cases — Over-Budget Optimizer & IDOR Protection)
+- **Over-Budget Trip:** Hunza Comfort Air trip with `PKR 50,000.00` cap → initially **`Over Budget`**. Running `POST /trips/<id>/optimize` scales all 5 categories cleanly to `<= PKR 50,000.00` (**`Within Budget`**).
+- **IDOR Attempt:** User B requesting User A's trip (`GET /trips/<id>`) → **`HTTP 404`** (strict tenant isolation).
+- **Token Reuse:** Re-submitting an already-used password reset token → **`HTTP 400`** (`"invalid or has expired"`).
 
 ---
 
-## 6. Automated Test Case Results (`Pytest`)
+## 8. Test Cases
 
-All **10 automated test suites** pass with **100% pass rate** (`10 passed in 6.01s`):
+Real automated test suite output (`$env:PYTHONPATH=".packages;."; python -m pytest -v` → **`10 passed in 6.01s`**):
 
-```text
-$ pytest -v
-============================= test session starts =============================
-tests/test_auth.py::test_public_homepage_and_health PASSED               [ 10%]
-tests/test_auth.py::test_registration_login_logout_and_protected_routes PASSED [ 20%]
-tests/test_auth.py::test_forgot_reset_password_single_use_token_and_change_password PASSED [ 30%]
-tests/test_budget.py::test_nine_starter_categories_and_custom_category_isolation PASSED [ 40%]
-tests/test_budget.py::test_graceful_no_budget_and_month_boundary_isolation PASSED [ 50%]
-tests/test_budget.py::test_worked_pkr_verification_example_and_zero_double_counting PASSED [ 60%]
-tests/test_budget.py::test_income_records_category_limits_expense_edit_and_all_views PASSED [ 70%]
-tests/test_pdf.py::test_monthly_budget_and_trip_pdf_generation PASSED    [ 80%]
-tests/test_trips.py::test_public_destination_explorer_and_trip_calculator_api PASSED [ 90%]
-tests/test_trips.py::test_trip_over_budget_feasibility_optimizer_confirmation_and_idor PASSED [100%]
-============================= 10 passed in 6.01s ==============================
-```
+### Module A: Pakistan Trip Planner (`tests/test_trips.py` & `tests/test_pdf.py`)
+| # | Scenario | Inputs | Expected Result |
+| :---: | :--- | :--- | :--- |
+| 1 | Public Destination Explorer & Calculator | `GET /destinations`, `GET /api/v1/trip-calculator?destination=hunza-valley&days=5&travelers=2` | HTTP 200, 12 seeded destinations, 5-category PKR JSON breakdown |
+| 2 | Over-Budget Feasibility & 1-Click Optimizer | Hunza Comfort Air trip with `budget_cap=50000.00`, then `POST /trips/<id>/optimize` | Transitions from `Over Budget` to `Within Budget` (`estimated_total <= 50000.00`) |
+| 3 | Trip Confirmation & Lifecycle Status | `POST /trips/<id>/confirm` with `status="ongoing"` | `is_confirmed=True`, `status="ongoing"` persisted |
+| 4 | Cross-User Trip IDOR Defense | User B calls `GET/POST /trips/<user_a_trip_id>` | Returns `HTTP 404` for all unowned trip lookups |
+| 5 | Trip Report PDF Generation | `GET /trips/<id>/report.pdf` | HTTP 200, `application/pdf`, valid `%PDF-1.` ReportLab binary |
 
-| Test Suite | Verified Coverage | Status |
-| :--- | :--- | :--- |
-| `test_auth.py` | Public homepage/health, registration, login/logout, protected route redirects, 30-min single-use SHA-256 reset tokens, profile & password change | **PASSED** |
-| `test_budget.py` | 9 starter categories, private custom category isolation, `NO_BUDGET` state, Oct 31/Nov 01/Feb 29 date boundaries, Worked PKR Verification Example (`PKR 86,000` single-count, `86% NEAR_LIMIT`, `PKR 54,000` savings), `ON DELETE SET NULL`, income records, category limits, and all 14 UI routes | **PASSED** |
-| `test_trips.py` | 12 Pakistan destinations, live trip calculator API, `Over Budget` → 1-Click Auto-Optimizer → `Within Budget`, trip confirmation, and cross-user IDOR (`404`) | **PASSED** |
-| `test_pdf.py` | ReportLab PDF generation (`application/pdf`, `%PDF-1.`) for both Monthly Budget Statements and Pakistan Trip Reports | **PASSED** |
+### Module B: Monthly Budget Manager (`tests/test_budget.py` & `tests/test_pdf.py`)
+| # | Scenario | Inputs | Expected Result |
+| :---: | :--- | :--- | :--- |
+| 6 | 9 Starter & Private Custom Categories | Seeded defaults + User 1 creates `"Hostel Rent"`; User 2 queries/posts | 9 defaults seeded; duplicate returns `409`; User 2 blocked (`400`) |
+| 7 | `NO_BUDGET` & Month Boundary Isolation | Expenses on `2026-10-31`, `2026-11-01`, `2024-02-29` before budget setup | Each month isolated cleanly with `alert_state="NO_BUDGET"` |
+| 8 | Worked PKR Example & Zero Double-Counting | Budget `100k`, Income `140k`, Routine `55k`, Swat Trip `31k` | `total_spent="86000.00"`, `86.0% NEAR_LIMIT`, `net_savings="54000.00"`, preserved on trip delete |
+| 9 | Income Records, Category Limits & Edit | Extra income `45k`, Food limit `10k`, Expense `12.5k` → edited to `8.5k` | Dynamic recalculation + all 14 UI routes return `HTTP 200` |
+| 10 | Monthly Financial Report PDF | `GET /reports/monthly/2026/11/pdf` | HTTP 200, `application/pdf`, valid `%PDF-1.` ReportLab binary |
 
----
-
-## 7. PythonAnywhere Deployment Guide
-
-Live Instance: **https://testakstudio.pythonanywhere.com/**
-
-1. Clone repository in PythonAnywhere Bash console & install `requirements.txt` inside a Python 3.10+ virtualenv (`smartlife-venv`).
-2. Configure **Source code**, **Working directory**, **Virtualenv**, and `/static/` mapping in the **Web** tab.
-3. Point the WSGI file to `from wsgi import application` with `FLASK_ENV=production` and a strong `SECRET_KEY`, then click **Reload**.
+### Module C: Authentication & Security (`tests/test_auth.py`)
+| # | Scenario | Inputs | Expected Result |
+| :---: | :--- | :--- | :--- |
+| 11 | Protected Route & Registration | `GET /dashboard` logged out; `POST /auth/register` (`Ajmal Khan`) | Redirects to `/login`; lowercase email saved; `password_hash` omitted |
+| 12 | Single-Use 30-Min Password Reset Token | Reset token consumed once, then reused | First reset succeeds (`200`); second reuse rejected (`400`) |
 
 ---
 
-<div align="center">
-  <strong>Developed by Muhammad-Ajmal-Khan</strong> • Smart Life Planner
-</div>
+<p align="center">
+  <strong>Author:</strong> <a href="https://github.com/Muhammad-Ajmal-Khan">Muhammad-Ajmal-Khan</a> • <strong>Live Demo:</strong> <a href="https://testakstudio.pythonanywhere.com/">testakstudio.pythonanywhere.com</a>
+</p>
