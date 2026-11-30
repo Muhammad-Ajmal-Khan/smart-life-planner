@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Explore Pakistan Destinations — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Pakistan Destinations</h1>
+    <p class="page-subtitle">Curated daily PKR benchmarks across Economy, Standard, and Comfort tiers.</p>
+  </div>
+  <a href="{{ url_for('trips.new_trip') }}" class="btn btn-primary">+ Plan Trip</a>
+</div>
+
+<div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1.5rem;">
+  <a href="{{ url_for('trips.destinations') }}" class="btn btn-sm {{ 'btn-primary' if not selected_region else 'btn-outline' }}">All</a>
+  {% for reg in regions %}
+    <a href="{{ url_for('trips.destinations', region=reg) }}" class="btn btn-sm {{ 'btn-primary' if selected_region == reg else 'btn-outline' }}">{{ reg }}</a>
+  {% endfor %}
+</div>
+
+<div class="grid grid-3">
+  {% for dest in destinations %}
+    <article class="card card-hover dest-card">
+      <div>
+        <span class="dest-region">{{ dest.region }} • {{ dest.recommended_days }} Days</span>
+        <h2 class="dest-name">{{ dest.name }}</h2>
+        <p class="text-muted" style="font-size:0.86rem; margin-bottom:0.5rem;">{{ dest.description }}</p>
+        <div class="text-muted" style="font-size:0.8rem;"><strong>Season:</strong> {{ dest.best_season }}</div>
+      </div>
+
+      <div>
+        <div class="tier-grid">
+          <div class="tier-box">
+            <span class="tier-box-label">Economy/day</span>
+            <span class="tier-box-price">{{ dest.daily_economy_pkr|pkr }}</span>
+          </div>
+          <div class="tier-box">
+            <span class="tier-box-label">Standard/day</span>
+            <span class="tier-box-price">{{ dest.daily_standard_pkr|pkr }}</span>
+          </div>
+          <div class="tier-box">
+            <span class="tier-box-label">Comfort/day</span>
+            <span class="tier-box-price">{{ dest.daily_comfort_pkr|pkr }}</span>
+          </div>
+        </div>
+
+        <div class="flex-between">
+          <a href="{{ url_for('trips.destination_detail', slug=dest.slug) }}" class="btn btn-sm btn-outline">Compare Options</a>
+          <a href="{{ url_for('trips.new_trip', destination=dest.name) }}" class="btn btn-sm btn-primary">Plan Trip</a>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

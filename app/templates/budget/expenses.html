@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Expense History & Filters — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Expense History &amp; Ledger</h1>
+    <p class="page-subtitle">Filter transactions by Month/Year, Category, Linked Pakistan Trip, or keyword note.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('budget.new_expense') }}" class="btn btn-primary">+ Add New Expense</a>
+    <a href="{{ url_for('budget.dashboard') }}" class="btn btn-outline">Dashboard</a>
+  </div>
+</div>
+
+<!-- Multi-Filter Bar -->
+<div class="card mb-2">
+  <form method="GET" action="{{ url_for('budget.expenses') }}">
+    <div class="grid grid-4">
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="fltMonth">Month</label>
+        <select id="fltMonth" name="month" class="form-select">
+          <option value="">All Months</option>
+          {% for m in range(1, 13) %}
+            <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ month_names[m] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="fltYear">Year</label>
+        <input type="number" id="fltYear" name="year" class="form-control" placeholder="All Years"
+               value="{{ selected_year }}" min="2000" max="2100">
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="fltCat">Category</label>
+        <select id="fltCat" name="category_id" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if selected_category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="fltTrip">Linked Pakistan Trip</label>
+        <select id="fltTrip" name="trip_id" class="form-select">
+          <option value="">All (Routine + Trips)</option>
+          {% for t in trips %}
+            <option value="{{ t.id }}" {% if selected_trip_id == t.id %}selected{% endif %}>{{ t.destination }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="flex-between mt-2">
+      <input type="text" name="q" class="form-control" placeholder="Search expense notes..."
+             value="{{ search_q }}" style="max-width:360px;">
+      <div style="display:flex; gap:0.5rem;">
+        <a href="{{ url_for('budget.expenses') }}" class="btn btn-outline">Reset Filters</a>
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Running Filtered PKR Subtotal Bar -->
+<div class="alert-banner alert-normal mb-2">
+  <span>Showing <strong>{{ expenses|length }}</strong> of <strong>{{ total_count }}</strong> matching transaction(s)</span>
+  <span>Filtered Subtotal: <strong class="font-mono">{{ filtered_subtotal|pkr }}</strong></span>
+</div>
+
+<!-- Expense Ledger Table -->
+<div class="card">
+  {% if expenses %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date (Local)</th>
+            <th>Category</th>
+            <th>Trip Link</th>
+            <th>Note / Description</th>
+            <th class="text-right">Amount (PKR)</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in expenses %}
+            <tr>
+              <td class="font-mono">{{ exp.expense_date.isoformat() }}</td>
+              <td><strong>{{ exp.category.name if exp.category else 'Other' }}</strong></td>
+              <td>
+                {% if exp.trip %}
+                  <a href="{{ url_for('trips.detail', trip_id=exp.trip.id) }}" class="badge badge-blue">
+                    🏔️ {{ exp.trip.destination }}
+                  </a>
+                {% else %}
+                  <span class="text-muted">Routine</span>
+                {% endif %}
+              </td>
+              <td>{{ exp.note or '—' }}</td>
+              <td class="amount-cell text-right">{{ exp.amount|pkr }}</td>
+              <td class="text-right" style="white-space:nowrap;">
+                <a href="{{ url_for('budget.edit_expense', expense_id=exp.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                <button type="button" class="btn btn-sm btn-danger"
+                        data-confirm-delete="true"
+                        data-action-url="{{ url_for('budget.remove_expense', expense_id=exp.id) }}"
+                        data-item-label="expense of {{ exp.amount|pkr }} ({{ exp.category.name if exp.category else 'Other' }})">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if total_pages > 1 %}
+      <div class="flex-between mt-2">
+        <span class="text-muted">Page {{ page }} of {{ total_pages }}</span>
+        <div style="display:flex; gap:0.4rem;">
+          {% if page > 1 %}
+            <a href="{{ url_for('budget.expenses', page=page-1, year=selected_year, month=selected_month, category_id=selected_category_id, trip_id=selected_trip_id, q=search_q) }}"
+               class="btn btn-sm btn-outline">← Previous</a>
+          {% endif %}
+          {% if page < total_pages %}
+            <a href="{{ url_for('budget.expenses', page=page+1, year=selected_year, month=selected_month, category_id=selected_category_id, trip_id=selected_trip_id, q=search_q) }}"
+               class="btn btn-sm btn-outline">Next →</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="text-center" style="padding:2rem 1rem;">
+      <p class="text-muted mb-2">No expenses found matching your current filter criteria.</p>
+      <a href="{{ url_for('budget.new_expense') }}" class="btn btn-primary">+ Log an Expense</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}{{ summary.trip.destination }} — Smart Life Planner{% endblock %}
+
+{% block content %}
+{% set t = summary.trip %}
+<div class="page-header">
+  <div>
+    <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; margin-bottom:0.35rem;">
+      <span class="badge {{ 'badge-emerald' if summary.is_within_budget else 'badge-red' }}">{{ summary.feasibility_status }}</span>
+      <span class="badge badge-slate">{{ t.status|upper }}</span>
+      {% if t.is_confirmed %}<span class="badge badge-blue">Confirmed</span>{% endif %}
+    </div>
+    <h1 class="page-title">{{ t.destination }}</h1>
+    <p class="page-subtitle">
+      {{ summary.duration_days }} Days • {{ t.travelers }} Traveler(s) • {{ t.travel_style|title }} ({{ t.transport_mode|upper }})
+    </p>
+  </div>
+
+  <div class="header-actions">
+    <a href="{{ url_for('budget.new_expense', trip_id=t.id) }}" class="btn btn-sm btn-primary">+ Log Trip Expense</a>
+    <a href="{{ url_for('trips.estimate', trip_id=t.id) }}" class="btn btn-sm btn-outline">Estimates</a>
+    <a href="{{ url_for('trips.edit_trip', trip_id=t.id) }}" class="btn btn-sm btn-outline">Edit</a>
+    <a href="{{ url_for('trips.download_trip_pdf', trip_id=t.id) }}" class="btn btn-sm btn-outline">PDF</a>
+  </div>
+</div>
+
+{% if not summary.is_within_budget %}
+  <div class="alert-banner alert-over-budget" role="alert">
+    <span><strong>Over Budget by {{ (summary.estimated_total - summary.budget_cap)|pkr }}:</strong> Estimates exceed your {{ summary.budget_cap|pkr }} cap.</span>
+    <form method="POST" action="{{ url_for('trips.optimize', trip_id=t.id) }}">
+      <button type="submit" class="btn btn-sm btn-danger">Auto-Optimize</button>
+    </form>
+  </div>
+{% else %}
+  <div class="alert-banner alert-normal" role="status">
+    <span><strong>Within Budget:</strong> +{{ summary.feasibility_variance|pkr }} buffer under your {{ summary.budget_cap|pkr }} cap.</span>
+    {% if not t.is_confirmed %}
+      <form method="POST" action="{{ url_for('trips.confirm_trip', trip_id=t.id) }}">
+        <input type="hidden" name="status" value="{{ t.status }}">
+        <button type="submit" class="btn btn-sm btn-primary">Confirm Trip</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="grid grid-4 mb-3">
+  <div class="kpi-card">
+    <span class="kpi-label">Budget Cap</span>
+    <span class="kpi-value">{{ summary.budget_cap|pkr }}</span>
+  </div>
+  <div class="kpi-card {{ '' if summary.is_within_budget else 'kpi-red' }}">
+    <span class="kpi-label">Estimated Cost</span>
+    <span class="kpi-value">{{ summary.estimated_total|pkr }}</span>
+  </div>
+  <div class="kpi-card {{ 'kpi-red' if summary.alert_state == 'OVER_BUDGET' else ('kpi-amber' if summary.alert_state == 'NEAR_LIMIT' else '') }}">
+    <span class="kpi-label">Actual Spent</span>
+    <span class="kpi-value">{{ summary.actual_spent|pkr }}</span>
+  </div>
+  <div class="kpi-card kpi-blue">
+    <span class="kpi-label">Remaining Cap</span>
+    <span class="kpi-value">{{ summary.remaining_cap|pkr }}</span>
+  </div>
+</div>
+
+<div class="split-layout mb-3">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Estimated vs. Actual (5 Categories)</h2>
+    </div>
+
+    {% set max_bar_val = [summary.budget_cap, summary.estimated_total, summary.actual_spent]|max %}
+    {% for row in summary.comparison_rows %}
+      {% set est_pct = ((row.estimated_amount / max_bar_val) * 100)|round(1) if max_bar_val > 0 else 0 %}
+      {% set act_pct = ((row.actual_amount / max_bar_val) * 100)|round(1) if max_bar_val > 0 else 0 %}
+      <div class="chart-row">
+        <div class="chart-row-header">
+          <span>{{ row.cost_category }}</span>
+          <span class="font-mono" style="font-size:0.8rem;">Est {{ row.estimated_amount|pkr }} • Act {{ row.actual_amount|pkr }}</span>
+        </div>
+        <div class="dual-bar-group">
+          <div class="dual-bar-item">
+            <span class="dual-bar-label">Est</span>
+            <div class="dual-bar-track">
+              <div style="width:{{ [est_pct, 100]|min }}%; height:100%; background:#0284c7; border-radius:999px;"></div>
+            </div>
+          </div>
+          <div class="dual-bar-item">
+            <span class="dual-bar-label">Actual</span>
+            <div class="dual-bar-track">
+              <div style="width:{{ [act_pct, 100]|min }}%; height:100%; background:{{ '#dc2626' if row.actual_amount > row.estimated_amount and row.estimated_amount > 0 else '#16a34a' }}; border-radius:999px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Trip Status &amp; Actions</h2>
+    </div>
+    <form method="POST" action="{{ url_for('trips.confirm_trip', trip_id=t.id) }}">
+      <div class="form-group">
+        <label class="form-label" for="confirmStatusSelect">Status</label>
+        <select id="confirmStatusSelect" name="status" class="form-select">
+          <option value="planned" {% if t.status == 'planned' %}selected{% endif %}>Planned</option>
+          <option value="ongoing" {% if t.status == 'ongoing' %}selected{% endif %}>Ongoing</option>
+          <option value="completed" {% if t.status == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Save &amp; Confirm Plan</button>
+    </form>
+
+    <div class="mt-2 flex-between">
+      <a href="{{ url_for('trips.download_trip_pdf', trip_id=t.id) }}" class="btn btn-sm btn-outline">Download PDF</a>
+      <button type="button" class="btn btn-sm btn-danger"
+              data-confirm-delete="true"
+              data-action-url="{{ url_for('trips.delete_trip', trip_id=t.id) }}"
+              data-item-label="trip '{{ t.destination }}'">
+        Delete Trip
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Linked Trip Expenses</h2>
+    <a href="{{ url_for('budget.new_expense', trip_id=t.id) }}" class="btn btn-sm btn-outline">+ Log Expense</a>
+  </div>
+  {% if summary.linked_expenses %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Note</th>
+            <th class="text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in summary.linked_expenses %}
+            <tr>
+              <td class="font-mono">{{ exp.expense_date.isoformat() }}</td>
+              <td>{{ exp.category.name if exp.category else 'Other' }}</td>
+              <td>{{ exp.note or '—' }}</td>
+              <td class="amount-cell text-right">{{ exp.amount|pkr }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No trip expenses logged yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

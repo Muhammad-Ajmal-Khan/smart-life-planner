@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}About & Architecture — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">About Smart Life Planner</h1>
+    <p class="page-subtitle">Unified Architecture for Daily Expense Management, Monthly PKR Budgeting &amp; Pakistan Trip Planning</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('trips.destinations') }}" class="btn btn-outline">Explore Destinations</a>
+    <a href="{{ url_for('budget.dashboard') if current_user else url_for('auth.register') }}" class="btn btn-primary">
+      {{ 'Go to Dashboard' if current_user else 'Create Account' }}
+    </a>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-3">
+  <div class="card">
+    <h2 class="card-title mb-1">1. Project Vision &amp; Real-User Simplicity</h2>
+    <p class="text-muted mb-2">
+      Designed specifically for students, salaried professionals, business owners, and families in Pakistan using <strong>PKR (Pakistani Rupee)</strong> as the native currency. Smart Life Planner replaces scattered notebooks and fragile spreadsheets with a single, exact-decimal financial system.
+    </p>
+    <ul style="padding-left:1.2rem; font-size:0.93rem;">
+      <li><strong>Under-10-Second Expense Logging:</strong> 4-field entry with automatic Pakistan local date (`YYYY-MM-DD`) population.</li>
+      <li><strong>Graceful `NO_BUDGET` Behavior:</strong> Log expenses immediately even before setting a monthly budget cap.</li>
+      <li><strong>Configurable Alert State Machine:</strong> Transitions dynamically across `NORMAL` → `NEAR_LIMIT` (Amber banner at user-selected %) → `OVER_BUDGET` (Red banner showing exact PKR excess).</li>
+      <li><strong>Publication-Grade ReportLab PDFs:</strong> Download official PDF reports for both Monthly Financial Statements and Pakistan Trip Plans.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title mb-1">2. Single-Source Ledger &amp; Zero Double-Counting</h2>
+    <p class="text-muted mb-2">
+      A common flaw in budget apps is counting travel costs twice—once as a trip estimate and again as a daily expense. Smart Life Planner enforces a strict single-source ledger rule:
+    </p>
+    <div style="background:var(--brand-50); border:1px solid #bbf7d0; border-radius:var(--radius-md); padding:1rem; font-size:0.9rem;">
+      <p class="mb-1"><strong>• Pre-Trip Estimates (`trip_budget_items`):</strong> Hold your 5-category travel cost estimates (`Transport`, `Accommodation`, `Food`, `Activities`, `Other`) to test affordability (`Within Budget` vs `Over Budget`). Estimates never deduct from your monthly household cash balance.</p>
+      <p class="mb-1"><strong>• Actual Trip Spending (`expenses.trip_id`):</strong> Every real payment made on a trip is saved once in `expenses` with `trip_id` attached—counting <strong>once</strong> in your Monthly Dashboard and updating your Trip Summary simultaneously.</p>
+      <p><strong>• Safe Deletion (`ON DELETE SET NULL`):</strong> Deleting a trip detaches `trip_id` so your historical monthly records remain intact.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title mb-1">3. Technology Stack &amp; Data Scope Transparency</h2>
+  <div class="grid grid-3 mt-2">
+    <div>
+      <h3 style="font-size:1rem; color:var(--brand-800);">Backend &amp; Persistence</h3>
+      <p class="text-muted" style="font-size:0.9rem;">
+        Python 3.10+, Flask Modular Blueprints, SQLAlchemy 2.0 + SQLite with `PRAGMA foreign_keys=ON`, UUID primary keys, and exact `NUMERIC(12, 2)` / `Decimal` arithmetic.
+      </p>
+    </div>
+    <div>
+      <h3 style="font-size:1rem; color:var(--brand-800);">Curated Benchmark Notice</h3>
+      <p class="text-muted" style="font-size:0.9rem;">
+        All {{ destinations_count }} Pakistan destination cost benchmarks represent curated seasonal PKR reference averages across Economy, Standard, and Comfort tiers rather than live airline/hotel booking feeds. Users can override any category estimate or apply the 1-Click Budget Optimizer.
+      </p>
+    </div>
+    <div>
+      <h3 style="font-size:1rem; color:var(--brand-800);">Security &amp; Tenant Isolation</h3>
+      <p class="text-muted" style="font-size:0.9rem;">
+        Password hashing via Werkzeug scrypt/pbkdf2, `HttpOnly` rotating session cookies, 30-minute single-use SHA-256 password reset tokens, and strict IDOR ownership verification on every route.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

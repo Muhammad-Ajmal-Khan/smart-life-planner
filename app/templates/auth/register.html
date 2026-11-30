@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card">
+    <div class="text-center mb-2">
+      <span class="badge badge-emerald">Fast 3-Field Registration</span>
+      <h1 class="page-title mt-1">Create Your Free Account</h1>
+      <p class="page-subtitle">Start managing your monthly PKR budget and planning Pakistan trips in under 30 seconds.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-group">
+        <label class="form-label" for="regName">Full Name *</label>
+        <input type="text" id="regName" name="name" class="form-control" required minlength="2" maxlength="100"
+               placeholder="e.g. Ajmal Khan" value="{{ form_name or '' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Email Address *</label>
+        <input type="email" id="regEmail" name="email" class="form-control" required
+               placeholder="you@example.com" value="{{ form_email or '' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Password (min 8 characters) *</label>
+        <div class="password-wrapper">
+          <input type="password" id="regPassword" name="password" class="form-control" required minlength="8"
+                 placeholder="Enter a strong password">
+          <button type="button" class="password-toggle-btn" data-toggle-password="regPassword">Show</button>
+        </div>
+      </div>
+
+      <details style="margin-bottom:1.1rem; background:var(--slate-50); padding:0.75rem 0.9rem; border-radius:var(--radius-sm); border:1px solid var(--slate-200);">
+        <summary style="cursor:pointer; font-size:0.88rem; font-weight:600; color:var(--slate-700);">
+          Optional Lifestyle Context (Role &amp; Marital Status)
+        </summary>
+        <div class="form-row form-row-2 mt-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="regRole">Role (Optional)</label>
+            <select id="regRole" name="role" class="form-select">
+              <option value="">Not specified</option>
+              {% for r in roles %}
+                <option value="{{ r }}" {% if form_role == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="regMarital">Marital Status (Optional)</label>
+            <select id="regMarital" name="marital_status" class="form-select">
+              <option value="">Not specified</option>
+              {% for ms in marital_statuses %}
+                <option value="{{ ms }}" {% if form_marital_status == ms %}selected{% endif %}>{{ ms }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Open Dashboard</button>
+    </form>
+
+    <div class="text-center mt-2" style="font-size:0.9rem;">
+      Already have an account? <a href="{{ url_for('auth.login') }}"><strong>Sign In Here</strong></a>
+    </div>
+  </div>
+</div>
+{% endblock %}

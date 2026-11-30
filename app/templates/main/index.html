@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Smart Life Planner — Monthly Budget & Pakistan Trip Planner{% endblock %}
+
+{% block content %}
+<section class="hero-minimal">
+  <span class="hero-tag">PKR Personal Finance &amp; Pakistan Travel</span>
+  <h1 class="hero-title">Simple Monthly Budgeting &amp; Pakistan Trip Planning.</h1>
+  <p class="hero-lead">
+    Track daily expenses, set monthly PKR limits with smart alerts, plan trips across Pakistan, and export clean PDF reports—without spreadsheets or double-counting.
+  </p>
+  <div class="header-actions">
+    {% if current_user %}
+      <a href="{{ url_for('budget.dashboard') }}" class="btn btn-primary">Open Dashboard</a>
+      <a href="{{ url_for('budget.new_expense') }}" class="btn btn-outline">+ Log Expense</a>
+      <a href="{{ url_for('trips.new_trip') }}" class="btn btn-outline">Plan a Trip</a>
+    {% else %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Create Free Account</a>
+      <a href="{{ url_for('trips.destinations') }}" class="btn btn-outline">Explore Pakistan</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Clean 2-Column Core Overview + Live Trip Calculator -->
+<div class="split-layout mb-3">
+  <div class="grid" style="gap:1.25rem;">
+    <div class="card">
+      <h2 class="card-title mb-1">Monthly Budget Manager</h2>
+      <p class="text-muted" style="font-size:0.92rem;">
+        Manage monthly PKR income, overall &amp; category limits across 9 household categories (plus custom ones), Amber/Red threshold alerts, and ReportLab PDF statements.
+      </p>
+    </div>
+    <div class="card">
+      <h2 class="card-title mb-1">Pakistan Trip Planner</h2>
+      <p class="text-muted" style="font-size:0.92rem;">
+        Compare {{ destinations|length }} Pakistani destinations across Economy, Standard &amp; Comfort tiers, optimize 5 travel cost categories, and track actual trip spending with zero double-counting.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" id="quickTripCalculator">
+    <div class="card-header">
+      <h2 class="card-title">Quick Trip Estimator</h2>
+      <span class="badge badge-slate">Live PKR</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="qcDestination">Destination</label>
+      <select id="qcDestination" class="form-select">
+        {% for dest in destinations %}
+          <option value="{{ dest.slug }}">{{ dest.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="qcDays">Days</label>
+        <input type="number" id="qcDays" class="form-control" value="5" min="1" max="30">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="qcTravelers">Travelers</label>
+        <input type="number" id="qcTravelers" class="form-control" value="2" min="1" max="25">
+      </div>
+    </div>
+
+    <div class="form-row form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="qcStyle">Tier</label>
+        <select id="qcStyle" class="form-select">
+          <option value="economy">Economy</option>
+          <option value="standard" selected>Standard</option>
+          <option value="comfort">Comfort</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="qcTransport">Transport</label>
+        <select id="qcTransport" class="form-select">
+          <option value="bus" selected>Bus</option>
+          <option value="car">Private Car</option>
+          <option value="train">Train</option>
+          <option value="air">Air</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:var(--radius-md); padding:1rem; margin-top:0.25rem;">
+      <div class="flex-between">
+        <span class="kpi-label" style="margin:0;">Estimated Total</span>
+        <span class="text-muted font-mono" style="font-size:0.8rem;" id="qcResultPerPerson">PKR 0.00 / traveler</span>
+      </div>
+      <div class="kpi-value text-emerald mt-1" id="qcResultTotal">PKR 0.00</div>
+      <div class="kpi-meta" id="qcResultBreakdown">Calculating...</div>
+    </div>
+
+    <div class="mt-2">
+      <a href="{{ url_for('trips.new_trip') }}" class="btn btn-primary btn-block">Save &amp; Customize Trip</a>
+    </div>
+  </div>
+</div>
+
+<!-- Minimalist Featured Destinations (Top 3) -->
+<section class="mt-3">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Popular Pakistan Destinations</h2>
+    </div>
+    <a href="{{ url_for('trips.destinations') }}" class="btn btn-sm btn-outline">View All {{ destinations|length }} →</a>
+  </div>
+
+  <div class="grid grid-3">
+    {% for dest in featured_destinations[:3] %}
+      <article class="card card-hover dest-card">
+        <div>
+          <span class="dest-region">{{ dest.region }} • {{ dest.recommended_days }} Days</span>
+          <h3 class="dest-name">{{ dest.name }}</h3>
+          <p class="text-muted" style="font-size:0.86rem;">{{ dest.best_season }}</p>
+        </div>
+
+        <div>
+          <div class="tier-grid">
+            <div class="tier-box">
+              <span class="tier-box-label">Economy</span>
+              <span class="tier-box-price">{{ dest.daily_economy_pkr|pkr }}</span>
+            </div>
+            <div class="tier-box">
+              <span class="tier-box-label">Standard</span>
+              <span class="tier-box-price">{{ dest.daily_standard_pkr|pkr }}</span>
+            </div>
+            <div class="tier-box">
+              <span class="tier-box-label">Comfort</span>
+              <span class="tier-box-price">{{ dest.daily_comfort_pkr|pkr }}</span>
+            </div>
+          </div>
+          <div class="flex-between">
+            <a href="{{ url_for('trips.destination_detail', slug=dest.slug) }}" class="btn btn-sm btn-outline">Compare</a>
+            <a href="{{ url_for('trips.new_trip', destination=dest.name) }}" class="btn btn-sm btn-primary">Plan Trip</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Life Planner{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+
+<body>
+  <!-- Clean Minimalist Navigation -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('main.index') }}" class="brand-logo">
+        <span class="brand-mark">SL</span>
+        <span>SMART LIFE PLANNER</span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="navToggleBtn" aria-label="Toggle Navigation" aria-expanded="false">
+        ☰
+      </button>
+
+      <nav class="nav-links" id="navLinksContainer" aria-label="Primary Navigation">
+        {% if current_user %}
+        <a href="{{ url_for('budget.dashboard') }}"
+          class="nav-link {% if request.endpoint == 'budget.dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('budget.expenses') }}"
+          class="nav-link {% if request.endpoint in ('budget.expenses', 'budget.new_expense', 'budget.edit_expense') %}active{% endif %}">Expenses</a>
+        <a href="{{ url_for('trips.index') }}"
+          class="nav-link {% if request.endpoint and request.endpoint.startswith('trips.') and request.endpoint not in ('trips.destinations', 'trips.destination_detail') %}active{% endif %}">Trips</a>
+        <a href="{{ url_for('trips.destinations') }}"
+          class="nav-link {% if request.endpoint in ('trips.destinations', 'trips.destination_detail') %}active{% endif %}">Explore</a>
+        <a href="{{ url_for('budget.reports') }}"
+          class="nav-link {% if request.endpoint == 'budget.reports' %}active{% endif %}">Reports</a>
+        <a href="{{ url_for('auth.profile') }}"
+          class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">Profile</a>
+        <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn btn-sm btn-outline">Logout</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('trips.destinations') }}"
+          class="nav-link {% if request.endpoint in ('trips.destinations', 'trips.destination_detail') %}active{% endif %}">Destinations</a>
+        <a href="{{ url_for('main.about') }}"
+          class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}">About</a>
+        <a href="{{ url_for('auth.login') }}"
+          class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-primary">Get Started</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert-banner alert-{{ category }}" role="alert">
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmDeleteModal" role="dialog" aria-modal="true"
+    aria-labelledby="confirmDeleteTitle">
+    <div class="modal-card">
+      <h3 class="card-title mb-1" id="confirmDeleteTitle">Confirm Deletion</h3>
+      <p class="text-muted mb-2" id="confirmDeleteMessage">Are you sure you want to delete this record?</p>
+      <form id="confirmDeleteForm" method="POST" action="">
+        <div class="flex-between">
+          <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Smart Life Planner — Monthly PKR Budget &amp; Pakistan Trip System</span>
+      <div style="display:flex; gap:1.25rem; flex-wrap:wrap;">
+        <a href="{{ url_for('trips.destinations') }}" class="text-muted">Destinations</a>
+        <a href="{{ url_for('main.about') }}" class="text-muted">About</a>
+        <a href="{{ url_for('main.health') }}" class="text-muted">Health</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ destination.name }} Travel Guide & Cost Comparator — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="badge badge-emerald">{{ destination.region }} • Altitude: {{ destination.altitude_meters or 'N/A' }}m</span>
+    <h1 class="page-title mt-1">{{ destination.name }} — Travel Options &amp; Cost Benchmarks</h1>
+    <p class="page-subtitle">{{ destination.description }}</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('trips.destinations') }}" class="btn btn-outline">← All Destinations</a>
+    <a href="{{ url_for('trips.new_trip', destination=destination.name) }}" class="btn btn-primary">
+      Plan Trip to {{ destination.name }} →
+    </a>
+  </div>
+</div>
+
+<!-- Destination Highlights & Custom Simulation Filter -->
+<div class="split-layout mb-3">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Destination Information &amp; Seasonal Advice</h2>
+    </div>
+    <p class="mb-1"><strong>Best Time to Visit:</strong> {{ destination.best_season }}</p>
+    <p class="mb-1"><strong>Recommended Duration:</strong> {{ destination.recommended_days }} Days</p>
+    <p class="mb-1"><strong>Key Attractions &amp; Highlights:</strong> {{ destination.highlights }}</p>
+    {% if destination.travel_tips %}
+      <p class="mb-1"><strong>Practical Travel Advice:</strong> {{ destination.travel_tips }}</p>
+    {% endif %}
+    <div class="alert-banner alert-info mt-2" style="margin-bottom:0; font-size:0.84rem;">
+      <span>
+        <strong>Benchmark Transparency Note:</strong> PKR rates below represent curated seasonal reference estimates across Economy, Standard, and Comfort tiers. You can customize every rupee after creating your trip.
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Simulate Duration &amp; Group Size</h2>
+    </div>
+    <form method="GET" action="{{ url_for('trips.destination_detail', slug=destination.slug) }}">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="simDays">Trip Duration (Days)</label>
+          <input type="number" id="simDays" name="days" class="form-control" value="{{ days }}" min="1" max="30">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="simTravelers">Number of Travelers</label>
+          <input type="number" id="simTravelers" name="travelers" class="form-control" value="{{ travelers }}" min="1" max="25">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Recalculate Option Comparison Table</button>
+    </form>
+  </div>
+</div>
+
+<!-- Multi-Option Travel Package Comparison Table -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Compare Travel Options for {{ days }} Days &amp; {{ travelers }} Traveler(s)</h2>
+      <p class="text-muted" style="font-size:0.85rem;">Itemized 5-category PKR breakdown across available travel tiers &amp; transport modes</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Travel Tier</th>
+          <th>Transport Mode</th>
+          <th class="text-right">Transport</th>
+          <th class="text-right">Accommodation</th>
+          <th class="text-right">Food</th>
+          <th class="text-right">Activities</th>
+          <th class="text-right">Total Estimated (PKR)</th>
+          <th class="text-right">Per Traveler</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for opt in tier_comparisons %}
+          <tr>
+            <td><span class="badge badge-emerald">{{ opt.travel_style|upper }}</span></td>
+            <td><strong>{{ opt.transport_mode|upper }}</strong></td>
+            <td class="amount-cell text-right">{{ opt.breakdown.Transport|pkr }}</td>
+            <td class="amount-cell text-right">{{ opt.breakdown.Accommodation|pkr }}</td>
+            <td class="amount-cell text-right">{{ opt.breakdown.Food|pkr }}</td>
+            <td class="amount-cell text-right">{{ opt.breakdown.Activities|pkr }}</td>
+            <td class="amount-cell text-right text-emerald">{{ opt.total_estimated_pkr|pkr }}</td>
+            <td class="amount-cell text-right">{{ opt.per_person_pkr|pkr }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Monthly Budget & Income Setup — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Monthly Budget &amp; Income Configuration</h1>
+    <p class="page-subtitle">Configure your PKR budget cap, warning threshold %, and monthly income sources for {{ summary.month_name }} {{ summary.year }}.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('budget.dashboard', year=summary.year, month=summary.month) }}" class="btn btn-outline">← Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="split-layout split-layout-equal">
+  <!-- Monthly Budget Cap, Base Income & Custom Alert Threshold % -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">1. Monthly PKR Budget &amp; Alert Threshold</h2>
+      <span class="badge badge-emerald">{{ summary.month_name }} {{ summary.year }}</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('budget.setup') }}">
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="budgetMonth">Month</label>
+          <select id="budgetMonth" name="month" class="form-select">
+            {% for m in range(1, 13) %}
+              <option value="{{ m }}" {% if m == summary.month %}selected{% endif %}>{{ month_names[m] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="budgetYear">Year</label>
+          <input type="number" id="budgetYear" name="year" class="form-control" required min="2000" max="2100"
+                 value="{{ summary.year }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="budgetAmount">Monthly Budget Limit (PKR) *</label>
+        <input type="number" id="budgetAmount" name="budget_amount" class="form-control" required step="0.01" min="1"
+               placeholder="e.g. 100000.00"
+               value="{{ summary.budget.budget_amount if summary.budget else '' }}">
+        <span class="form-hint">Your target monthly spending ceiling in Pakistani Rupees.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="incomeAmount">Primary Monthly Salary / Base Income (PKR, Optional)</label>
+        <input type="number" id="incomeAmount" name="income_amount" class="form-control" step="0.01" min="0"
+               placeholder="e.g. 140000.00"
+               value="{{ summary.budget.income_amount if (summary.budget and summary.budget.income_amount is not none) else '' }}">
+        <span class="form-hint">Used to calculate your live Net Monthly Savings (`Total Income − Total Spent`).</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="alertThreshold">Amber Warning Alert Threshold % (1% – 100%) *</label>
+        <input type="number" id="alertThreshold" name="alert_threshold_percent" class="form-control" required min="1" max="100"
+               value="{{ summary.alert_threshold_percent }}">
+        <span class="form-hint">Default is 80%. Triggers an Amber `NEAR_LIMIT` banner when spending reaches this %.</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Save Monthly Budget &amp; Alert Settings</button>
+    </form>
+  </div>
+
+  <!-- Additional Itemized Income Sources -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">2. Additional Monthly Income Records</h2>
+      <span class="badge badge-blue">Total Income: {{ summary.total_income|pkr }}</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('budget.add_income') }}" class="mb-2">
+      <div class="form-group">
+        <label class="form-label" for="incSource">Income Source Description *</label>
+        <input type="text" id="incSource" name="source_name" class="form-control" required minlength="2" maxlength="100"
+               placeholder="e.g. Freelance Project, Bonus, Rental Income">
+      </div>
+
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="incAmount">Amount (PKR) *</label>
+          <input type="number" id="incAmount" name="amount" class="form-control" required step="0.01" min="1"
+                 placeholder="e.g. 25000.00">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="incDate">Date Received *</label>
+          <input type="date" id="incDate" name="received_date" class="form-control" required data-default-today="true"
+                 value="{{ today_iso }}">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-outline btn-block">+ Add Income Source</button>
+    </form>
+
+    {% if summary.income_records %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Source</th>
+              <th class="text-right">Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in summary.income_records %}
+              <tr>
+                <td>{{ rec.received_date.isoformat() }}</td>
+                <td><strong>{{ rec.source_name }}</strong></td>
+                <td class="amount-cell text-right">{{ rec.amount|pkr }}</td>
+                <td class="text-right">
+                  <button type="button" class="btn btn-sm btn-danger"
+                          data-confirm-delete="true"
+                          data-action-url="{{ url_for('budget.delete_income', income_id=rec.id) }}"
+                          data-item-label="income record '{{ rec.source_name }}'">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted" style="font-size:0.88rem;">No additional itemized income sources recorded for {{ summary.month_name }} {{ summary.year }}.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

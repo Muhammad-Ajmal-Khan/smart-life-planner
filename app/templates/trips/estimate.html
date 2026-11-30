@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}5-Category Trip Cost Estimator & Optimizer ({{ summary.trip.destination }}) — Smart Life Planner{% endblock %}
+
+{% block content %}
+{% set t = summary.trip %}
+<div class="page-header">
+  <div>
+    <span class="badge badge-emerald">{{ t.destination }} • {{ summary.duration_days }} Days • {{ t.travelers }} Traveler(s)</span>
+    <h1 class="page-title mt-1">5-Category Trip Cost Estimation &amp; Budget Optimizer</h1>
+    <p class="page-subtitle">Estimate your 5 core travel categories, compare alternative travel packages, or run 1-Click Auto-Optimization.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('trips.detail', trip_id=t.id) }}" class="btn btn-outline">View Trip Summary →</a>
+  </div>
+</div>
+
+<div class="split-layout">
+  <!-- Left Column: Atomic 5-Category Cost Estimation Form -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">1. Five-Category Travel Cost Estimates (PKR)</h2>
+        <p class="text-muted" style="font-size:0.84rem;">Trip Budget Cap: <strong class="font-mono">{{ summary.budget_cap|pkr }}</strong></p>
+      </div>
+      <!-- 1-Click Automatic Budget Optimizer -->
+      <form method="POST" action="{{ url_for('trips.optimize', trip_id=t.id) }}">
+        <button type="submit" class="btn btn-sm btn-accent">
+          ⚡ 1-Click Auto-Optimize to Fit Cap
+        </button>
+      </form>
+    </div>
+
+    <form method="POST" action="{{ url_for('trips.estimate', trip_id=t.id) }}"
+          id="tripEstimateForm" data-budget-cap="{{ summary.budget_cap }}">
+      {% for cat in cost_categories %}
+        <div class="form-group">
+          <label class="form-label" for="est_{{ cat }}">
+            {{ cat }} Estimated Cost (PKR) *
+          </label>
+          <input type="number" id="est_{{ cat }}" name="est_{{ cat }}"
+                 class="form-control estimate-cat-input" required step="0.01" min="0"
+                 value="{{ summary.estimates_by_category[cat] }}">
+        </div>
+      {% endfor %}
+
+      <!-- Live Total & Feasibility Indicator Box -->
+      <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:var(--radius-md); padding:1rem; margin-bottom:1.1rem;">
+        <div class="flex-between">
+          <div>
+            <span class="kpi-label">Live Total Estimated Cost</span>
+            <div class="kpi-value" id="liveEstimatedTotal">{{ summary.estimated_total|pkr }}</div>
+          </div>
+          <div class="text-right">
+            <span id="liveFeasibilityBadge" class="badge {{ 'badge-emerald' if summary.is_within_budget else 'badge-red' }}">
+              {{ summary.feasibility_status|upper }}
+            </span>
+            <div id="liveFeasibilityVariance" class="font-mono mt-1 {{ 'text-emerald' if summary.is_within_budget else 'text-danger' }}">
+              {{ summary.feasibility_variance|pkr }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Save 5-Category Estimates &amp; Open Trip Summary</button>
+    </form>
+  </div>
+
+  <!-- Right Column: Compare & Apply Alternative Travel Packages -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">2. Compare Available Travel Options</h2>
+        <p class="text-muted" style="font-size:0.84rem;">Compare tiers for {{ t.destination }} ({{ summary.duration_days }} days, {{ t.travelers }} travelers) against your {{ summary.budget_cap|pkr }} cap</p>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:0.85rem;">
+      {% for opt in summary.option_comparisons %}
+        <div style="padding:0.9rem 1rem; border:1px solid {{ '#bbf7d0' if opt.within_budget else 'var(--slate-200)' }}; background:{{ 'var(--brand-50)' if opt.within_budget else 'var(--white)' }}; border-radius:var(--radius-md);">
+          <div class="flex-between">
+            <strong>{{ opt.label }}</strong>
+            <span class="badge {{ 'badge-emerald' if opt.within_budget else 'badge-red' }}">
+              {{ 'Fits Budget Cap' if opt.within_budget else 'Over Cap' }}
+            </span>
+          </div>
+
+          <div class="flex-between mt-1" style="font-size:0.88rem;">
+            <span class="font-mono"><strong>{{ opt.total_estimated_pkr|pkr }}</strong> ({{ opt.per_person_pkr|pkr }}/person)</span>
+            <span class="font-mono {{ 'text-emerald' if opt.within_budget else 'text-danger' }}">
+              {{ '+' if opt.variance_pkr >= 0 else '' }}{{ opt.variance_pkr|pkr }}
+            </span>
+          </div>
+
+          <div class="flex-between mt-1">
+            <span class="text-muted" style="font-size:0.78rem;">
+              Transport: {{ opt.breakdown.Transport|pkr }} | Stay: {{ opt.breakdown.Accommodation|pkr }} | Food: {{ opt.breakdown.Food|pkr }}
+            </span>
+            <form method="POST" action="{{ url_for('trips.apply_option', trip_id=t.id) }}">
+              <input type="hidden" name="travel_style" value="{{ opt.travel_style }}">
+              <input type="hidden" name="transport_mode" value="{{ opt.transport_mode }}">
+              <button type="submit" class="btn btn-sm btn-outline">Apply Package</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

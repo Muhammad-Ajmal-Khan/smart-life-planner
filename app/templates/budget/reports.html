@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Monthly Summary Report ({{ summary.month_name }} {{ summary.year }}) — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Monthly Financial Summary Report — {{ summary.month_name }} {{ summary.year }}</h1>
+    <p class="page-subtitle">Complete planned vs. actual spending analysis, net savings, and official ReportLab PDF statement export.</p>
+  </div>
+
+  <div class="header-actions">
+    <form method="GET" action="{{ url_for('budget.reports') }}" style="display:flex; gap:0.45rem;">
+      <select name="month" class="form-select" style="min-height:40px; width:auto;">
+        {% for m in range(1, 13) %}
+          <option value="{{ m }}" {% if m == summary.month %}selected{% endif %}>{{ month_names[m] }}</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="year" class="form-control" value="{{ summary.year }}" min="2000" max="2100" style="min-height:40px; width:88px;">
+      <button type="submit" class="btn btn-sm btn-outline">View Month</button>
+    </form>
+
+    <a href="{{ url_for('budget.download_monthly_pdf', year=summary.year, month=summary.month) }}" class="btn btn-primary">
+      ⬇ Download Official Monthly PDF Report
+    </a>
+  </div>
+</div>
+
+<!-- Executive KPI Summary Cards -->
+<div class="grid grid-4 mb-3">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Monthly Income</span>
+    <span class="kpi-value">{{ summary.total_income|pkr if summary.has_income else 'Not Set' }}</span>
+    <span class="kpi-meta">Base: {{ summary.base_income|pkr }} | Extra: {{ summary.extra_income|pkr }}</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Monthly Budget Cap</span>
+    <span class="kpi-value">{{ summary.budget_amount|pkr if summary.has_budget else 'NO_BUDGET' }}</span>
+    <span class="kpi-meta">Alert Threshold: {{ summary.alert_threshold_percent }}%</span>
+  </div>
+  <div class="kpi-card {% if summary.alert_state == 'OVER_BUDGET' %}kpi-red{% elif summary.alert_state == 'NEAR_LIMIT' %}kpi-amber{% endif %}">
+    <span class="kpi-label">Total Actual Spending</span>
+    <span class="kpi-value">{{ summary.total_spent|pkr }}</span>
+    <span class="kpi-meta">{{ summary.utilization_percent }}% of budget • {{ summary.transaction_count }} items</span>
+  </div>
+  <div class="kpi-card kpi-blue">
+    <span class="kpi-label">Net Monthly Savings</span>
+    <span class="kpi-value">{{ summary.net_savings|pkr if summary.net_savings is not none else 'N/A' }}</span>
+    <span class="kpi-meta">Remaining Cap: {{ summary.remaining_budget|pkr if summary.has_budget else 'N/A' }}</span>
+  </div>
+</div>
+
+<!-- Category-Wise Planned vs. Actual Breakdown Table -->
+<div class="card mb-3">
+  <div class="card-header">
+    <h2 class="card-title">Category-Wise Planned vs. Actual Comparison</h2>
+    <span class="badge badge-emerald">{{ summary.category_breakdown|length }} Active Categories</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th class="text-right">Transactions</th>
+          <th class="text-right">Planned Category Limit</th>
+          <th class="text-right">Actual Spent</th>
+          <th class="text-right">Variance</th>
+          <th class="text-right">Share of Total %</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cb in summary.category_breakdown %}
+          <tr>
+            <td><strong>{{ cb.category_name }}</strong></td>
+            <td class="text-right">{{ cb.count }}</td>
+            <td class="amount-cell text-right">
+              {{ cb.planned_limit|pkr if cb.planned_limit is not none else '—' }}
+            </td>
+            <td class="amount-cell text-right">{{ cb.amount|pkr }}</td>
+            <td class="amount-cell text-right">
+              {% if cb.limit_variance is not none %}
+                <span class="{{ 'text-danger' if cb.limit_variance < 0 else 'text-emerald' }}">
+                  {{ cb.limit_variance|pkr }}
+                </span>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td class="text-right font-mono">{{ cb.share_percent }}%</td>
+            <td>
+              {% if cb.is_over_category_limit %}
+                <span class="badge badge-red">Over Category Limit</span>
+              {% elif cb.planned_limit is not none %}
+                <span class="badge badge-emerald">Within Limit</span>
+              {% else %}
+                <span class="badge badge-slate">Tracked</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted">No expenses logged for {{ summary.month_name }} {{ summary.year }}.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Smart Insights & Ledger Preview -->
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Financial Insights &amp; Audit Notes</h2>
+    <a href="{{ url_for('budget.download_monthly_pdf', year=summary.year, month=summary.month) }}" class="btn btn-sm btn-primary">
+      Export Full Statement PDF
+    </a>
+  </div>
+
+  {% if summary.insights %}
+    <ul style="padding-left:1.2rem; font-size:0.95rem;">
+      {% for insight in summary.insights %}
+        <li class="mb-1">{{ insight }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">Log expenses and configure your monthly budget or income to unlock automated financial insights.</p>
+  {% endif %}
+</div>
+{% endblock %}

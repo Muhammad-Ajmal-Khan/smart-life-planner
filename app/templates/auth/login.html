@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card">
+    <div class="text-center mb-2">
+      <span class="badge badge-emerald">Secure Session Access</span>
+      <h1 class="page-title mt-1">Sign In to Your Account</h1>
+      <p class="page-subtitle">Access your monthly PKR budget dashboard, expense history, and saved Pakistan trips.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" name="email" class="form-control" required
+               placeholder="you@example.com" value="{{ form_email or '' }}">
+      </div>
+
+      <div class="form-group">
+        <div class="flex-between">
+          <label class="form-label" for="loginPassword" style="margin-bottom:0.35rem;">Password</label>
+          <a href="{{ url_for('auth.forgot_password') }}" style="font-size:0.84rem; font-weight:600;">Forgot Password?</a>
+        </div>
+        <div class="password-wrapper">
+          <input type="password" id="loginPassword" name="password" class="form-control" required
+                 placeholder="Enter your password">
+          <button type="button" class="password-toggle-btn" data-toggle-password="loginPassword">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <div class="text-center mt-2" style="font-size:0.9rem;">
+      New to Smart Life Planner? <a href="{{ url_for('auth.register') }}"><strong>Create a Free Account</strong></a>
+    </div>
+  </div>
+</div>
+{% endblock %}

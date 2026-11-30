@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}My Pakistan Trip Plans — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Pakistan Trip &amp; Event Budget Plans</h1>
+    <p class="page-subtitle">Manage your planned, ongoing, and completed trips with 5-category cost estimation and zero double-counting.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('trips.destinations') }}" class="btn btn-outline">Explore Destinations</a>
+    <a href="{{ url_for('trips.new_trip') }}" class="btn btn-primary">+ Create New Trip Plan</a>
+  </div>
+</div>
+
+<!-- Status Filter Bar -->
+<div class="card mb-2" style="padding:0.85rem 1.2rem;">
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+    <strong style="font-size:0.88rem; margin-right:0.35rem;">Filter by Status:</strong>
+    <a href="{{ url_for('trips.index') }}" class="btn btn-sm {{ 'btn-primary' if not selected_status else 'btn-outline' }}">All Trips</a>
+    <a href="{{ url_for('trips.index', status='planned') }}" class="btn btn-sm {{ 'btn-primary' if selected_status == 'planned' else 'btn-outline' }}">Planned</a>
+    <a href="{{ url_for('trips.index', status='ongoing') }}" class="btn btn-sm {{ 'btn-primary' if selected_status == 'ongoing' else 'btn-outline' }}">Ongoing</a>
+    <a href="{{ url_for('trips.index', status='completed') }}" class="btn btn-sm {{ 'btn-primary' if selected_status == 'completed' else 'btn-outline' }}">Completed</a>
+  </div>
+</div>
+
+{% if trip_summaries %}
+  <div class="grid grid-2">
+    {% for ts in trip_summaries %}
+      {% set t = ts.trip %}
+      <article class="card card-hover">
+        <div class="card-header">
+          <div>
+            <span class="badge {{ 'badge-emerald' if ts.is_within_budget else 'badge-red' }}">
+              {{ ts.feasibility_status }}
+            </span>
+            <span class="badge badge-slate">{{ t.status|upper }}</span>
+            {% if t.is_confirmed %}
+              <span class="badge badge-blue">✓ Confirmed</span>
+            {% endif %}
+            <h2 class="card-title mt-1">🏔️ {{ t.destination }}</h2>
+          </div>
+          <a href="{{ url_for('trips.download_trip_pdf', trip_id=t.id) }}" class="btn btn-sm btn-outline">⬇ PDF</a>
+        </div>
+
+        <div style="font-size:0.88rem; color:var(--slate-600); margin-bottom:0.9rem;">
+          <div>
+            <strong>Dates:</strong>
+            {% if t.start_date and t.end_date %}
+              {{ t.start_date.isoformat() }} to {{ t.end_date.isoformat() }} ({{ ts.duration_days }} days)
+            {% else %}
+              {{ ts.duration_days }} Days (Flexible Dates)
+            {% endif %}
+          </div>
+          <div>
+            <strong>Travelers:</strong> {{ t.travelers }} •
+            <strong>Style:</strong> {{ t.travel_style|title }} •
+            <strong>Transport:</strong> {{ t.transport_mode|upper }}
+          </div>
+        </div>
+
+        <div class="tier-grid">
+          <div class="tier-box">
+            <span class="tier-box-label">Budget Cap</span>
+            <span class="tier-box-price">{{ ts.budget_cap|pkr }}</span>
+          </div>
+          <div class="tier-box">
+            <span class="tier-box-label">5-Cat Estimate</span>
+            <span class="tier-box-price {{ 'text-emerald' if ts.is_within_budget else 'text-danger' }}">
+              {{ ts.estimated_total|pkr }}
+            </span>
+          </div>
+          <div class="tier-box">
+            <span class="tier-box-label">Actual Spent</span>
+            <span class="tier-box-price">{{ ts.actual_spent|pkr }}</span>
+          </div>
+        </div>
+
+        <div class="flex-between mt-2">
+          <a href="{{ url_for('trips.estimate', trip_id=t.id) }}" class="btn btn-sm btn-outline">
+            5-Category Estimator &amp; Optimizer
+          </a>
+          <a href="{{ url_for('trips.detail', trip_id=t.id) }}" class="btn btn-sm btn-primary">
+            Trip Summary &amp; Confirm →
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card text-center" style="padding:2.5rem 1.5rem;">
+    <h2 class="card-title mb-1">No Pakistan Trips Planned Yet</h2>
+    <p class="text-muted mb-2">Select a destination across Pakistan, estimate 5 travel cost categories, and verify budget feasibility.</p>
+    <a href="{{ url_for('trips.new_trip') }}" class="btn btn-primary">+ Create Your First Pakistan Trip Plan</a>
+  </div>
+{% endif %}
+{% endblock %}

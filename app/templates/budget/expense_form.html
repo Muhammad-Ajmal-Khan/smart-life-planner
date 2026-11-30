@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Expense' if expense else 'Add New Expense' }} — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="max-width:600px;">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge badge-emerald">Under-10-Second Entry • Single-Source Ledger</span>
+        <h1 class="card-title mt-1">{{ 'Edit Expense Record' if expense else 'Log Daily or Trip Expense' }}</h1>
+      </div>
+      <a href="{{ url_for('budget.expenses') }}" class="btn btn-sm btn-outline">Cancel</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('budget.edit_expense', expense_id=expense.id) if expense else url_for('budget.new_expense') }}">
+      {% if preselected_trip_id %}
+        <input type="hidden" name="return_to_trip" value="1">
+      {% endif %}
+
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="expAmount">Amount (PKR) *</label>
+          <input type="number" id="expAmount" name="amount" class="form-control" required step="0.01" min="0.01"
+                 inputmode="decimal" placeholder="e.g. 2500.00"
+                 value="{{ expense.amount if expense else '' }}" autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="expDate">Expense Date (Client Local) *</label>
+          <input type="date" id="expDate" name="expense_date" class="form-control" required
+                 data-default-today="{{ 'false' if expense else 'true' }}"
+                 value="{{ expense.expense_date.isoformat() if expense else today_iso }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="expCategory">Expense Category *</label>
+        <select id="expCategory" name="category_id" class="form-select" required>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if expense and expense.category_id == cat.id %}selected{% endif %}>
+              {{ cat.name }} ({{ 'Starter Default' if cat.is_default else 'Custom' }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if not expense %}
+        <details class="mb-2" style="background:var(--slate-50); padding:0.65rem 0.9rem; border-radius:var(--radius-sm); border:1px solid var(--slate-200);">
+          <summary style="cursor:pointer; font-size:0.84rem; font-weight:600; color:var(--brand-700);">
+            + Or Quick-Create a New Custom Category Inline
+          </summary>
+          <div class="form-group mt-1" style="margin-bottom:0;">
+            <input type="text" name="new_category_name" class="form-control" maxlength="80"
+                   placeholder="Enter new custom category name (overrides dropdown)">
+          </div>
+        </details>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label" for="expTrip">Link to Pakistan Trip (Optional — Zero Double-Counting)</label>
+        <select id="expTrip" name="trip_id" class="form-select">
+          <option value="">None (Routine Household Expense)</option>
+          {% for t in trips %}
+            <option value="{{ t.id }}"
+              {% if (expense and expense.trip_id == t.id) or (preselected_trip_id == t.id) %}selected{% endif %}>
+              🏔️ {{ t.destination }} (Cap: {{ t.budget_cap|pkr }} • {{ t.status|upper }})
+            </option>
+          {% endfor %}
+        </select>
+        <span class="form-hint">If linked to a trip, this expense counts once in your Monthly Dashboard and simultaneously updates your Trip Summary.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="expNote">Description / Note (Optional)</label>
+        <input type="text" id="expNote" name="note" class="form-control" maxlength="255"
+               placeholder="e.g. Utility electricity bill, Daewoo bus ticket, Weekly groceries"
+               value="{{ expense.note if (expense and expense.note) else '' }}">
+      </div>
+
+      <div class="flex-between mt-2">
+        {% if expense %}
+          <button type="button" class="btn btn-danger"
+                  data-confirm-delete="true"
+                  data-action-url="{{ url_for('budget.remove_expense', expense_id=expense.id) }}"
+                  data-item-label="this expense of {{ expense.amount|pkr }}">
+            Delete Expense
+          </button>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">
+          {{ 'Save Changes & Recalculate' if expense else 'Save Expense & Update Balance' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

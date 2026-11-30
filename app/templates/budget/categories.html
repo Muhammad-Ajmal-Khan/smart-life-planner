@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Categories & Per-Category Limits — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Expense Categories &amp; Monthly Category Limits</h1>
+    <p class="page-subtitle">9 Pakistan-household starter categories + private custom categories &amp; planned category limits for {{ month_names[month] }} {{ year }}.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('budget.dashboard', year=year, month=month) }}" class="btn btn-outline">← Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="split-layout">
+  <!-- Left Column: 9 Starter Categories + Private Custom Categories Table -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Active Categories &amp; Planned Monthly Caps ({{ month_names[month] }} {{ year }})</h2>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category Name</th>
+            <th>Scope</th>
+            <th class="text-right">Planned Limit ({{ month_names[month] }})</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in all_categories %}
+            <tr>
+              <td>
+                <strong>{{ cat.name }}</strong>
+                {% if not cat.is_active %}
+                  <span class="badge badge-amber">Archived</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if cat.is_default %}
+                  <span class="badge badge-emerald">Starter Default</span>
+                {% else %}
+                  <span class="badge badge-blue">Private Custom</span>
+                {% endif %}
+              </td>
+              <td class="amount-cell text-right">
+                {% if cat.id in cat_limits %}
+                  {{ cat_limits[cat.id]|pkr }}
+                {% else %}
+                  <span class="text-muted">No cap set</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not cat.is_default %}
+                  <form method="POST" action="{{ url_for('budget.delete_custom_category', category_id=cat.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-outline">
+                      {{ 'Delete / Archive' if cat.is_active else 'Re-Enable' }}
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-muted" style="font-size:0.8rem;">Protected Default</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right Column: Create Custom Category + Set Per-Category Limit -->
+  <div style="display:flex; flex-direction:column; gap:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">+ Create Private Custom Category</h2>
+        <span class="badge badge-blue">User-Scoped</span>
+      </div>
+      <form method="POST" action="{{ url_for('budget.categories', year=year, month=month) }}">
+        <div class="form-group">
+          <label class="form-label" for="customCatName">Custom Category Name *</label>
+          <input type="text" id="customCatName" name="name" class="form-control" required minlength="2" maxlength="80"
+                 placeholder="e.g. Hostel Rent, Freelance Gear, Charity / Zakat">
+          <span class="form-hint">Visible only to your account. Prevents overcrowding the Other category.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Custom Category</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Set Category-Wise Monthly Limit</h2>
+        <span class="badge badge-emerald">Planned vs Actual</span>
+      </div>
+      <form method="POST" action="{{ url_for('budget.save_category_limit') }}">
+        <input type="hidden" name="year" value="{{ year }}">
+        <input type="hidden" name="month" value="{{ month }}">
+
+        <div class="form-group">
+          <label class="form-label" for="limitCatSelect">Select Category *</label>
+          <select id="limitCatSelect" name="category_id" class="form-select" required>
+            {% for cat in all_categories if cat.is_active %}
+              <option value="{{ cat.id }}">{{ cat.name }} ({{ 'Default' if cat.is_default else 'Custom' }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="limitAmountInput">Monthly Category Limit (PKR) *</label>
+          <input type="number" id="limitAmountInput" name="limit_amount" class="form-control" required step="0.01" min="1"
+                 placeholder="e.g. 25000.00">
+        </div>
+
+        <button type="submit" class="btn btn-outline btn-block">Save Category Limit</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

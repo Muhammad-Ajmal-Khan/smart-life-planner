@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Profile & Account Settings — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Profile &amp; Account Settings</h1>
+    <p class="page-subtitle">Manage your lifestyle profile context (`role`, `marital_status`) and account security.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('budget.dashboard') }}" class="btn btn-outline">← Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="split-layout split-layout-equal">
+  <!-- Optional User Profile Context Form -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Lifestyle Profile Attributes</h2>
+      <span class="badge badge-emerald">Active Account</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.profile') }}">
+      <input type="hidden" name="action" value="update_profile">
+
+      <div class="form-group">
+        <label class="form-label">Registered Email (Read-Only)</label>
+        <input type="email" class="form-control" value="{{ user.email }}" disabled style="background:var(--slate-100);">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="profName">Display Name *</label>
+        <input type="text" id="profName" name="name" class="form-control" required minlength="2" maxlength="100"
+               value="{{ user.name }}">
+      </div>
+
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="profRole">Role / Occupation Context</label>
+          <select id="profRole" name="role" class="form-select">
+            <option value="">Not specified</option>
+            {% for r in roles %}
+              <option value="{{ r }}" {% if user.role == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="profMarital">Marital Status</label>
+          <select id="profMarital" name="marital_status" class="form-select">
+            <option value="">Not specified</option>
+            {% for ms in marital_statuses %}
+              <option value="{{ ms }}" {% if user.marital_status == ms %}selected{% endif %}>{{ ms }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Save Profile Settings</button>
+    </form>
+  </div>
+
+  <!-- In-App Change Password Form -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Change Password</h2>
+      <span class="badge badge-slate">Security</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.profile') }}">
+      <input type="hidden" name="action" value="change_password">
+
+      <div class="form-group">
+        <label class="form-label" for="curPw">Current Password *</label>
+        <div class="password-wrapper">
+          <input type="password" id="curPw" name="current_password" class="form-control" required>
+          <button type="button" class="password-toggle-btn" data-toggle-password="curPw">Show</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="newPw">New Password (min 8 chars) *</label>
+        <div class="password-wrapper">
+          <input type="password" id="newPw" name="new_password" class="form-control" required minlength="8">
+          <button type="button" class="password-toggle-btn" data-toggle-password="newPw">Show</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confPw">Confirm New Password *</label>
+        <div class="password-wrapper">
+          <input type="password" id="confPw" name="confirm_password" class="form-control" required minlength="8">
+          <button type="button" class="password-toggle-btn" data-toggle-password="confPw">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-outline">Update Password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

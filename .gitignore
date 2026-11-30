@@ -1,0 +1,21 @@
+# Python & Flask
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.packages/
+venv/
+env/
+.pytest_cache/
+
+# Environment variables & secrets (Never commit secrets to GitHub)
+.env
+
+# Local SQLite database instances
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Reference planning documents (excluded from GitHub repo)
+reference_docs/

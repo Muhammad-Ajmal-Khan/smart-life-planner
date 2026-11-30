@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Dashboard ({{ summary.month_name }} {{ summary.year }}) — Smart Life Planner{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ summary.month_name }} {{ summary.year }} Financial Dashboard</h1>
+    <p class="page-subtitle">{{ current_user.name }} • PKR Ledger</p>
+  </div>
+
+  <div class="header-actions">
+    <form method="GET" action="{{ url_for('budget.dashboard') }}" style="display:flex; gap:0.4rem; align-items:center;">
+      <select name="month" class="form-select" style="min-height:36px; padding:0.25rem 0.6rem; width:auto;">
+        {% for m in range(1, 13) %}
+        <option value="{{ m }}" {% if m==summary.month %}selected{% endif %}>{{ month_names[m] }}</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="year" class="form-control" value="{{ summary.year }}" min="2000" max="2100"
+        style="min-height:36px; padding:0.25rem 0.6rem; width:80px;">
+      <button type="submit" class="btn btn-sm btn-outline">Go</button>
+    </form>
+
+    <a href="{{ url_for('budget.setup', year=summary.year, month=summary.month) }}"
+      class="btn btn-sm btn-outline">Budget &amp; Income</a>
+    <a href="{{ url_for('budget.categories', year=summary.year, month=summary.month) }}"
+      class="btn btn-sm btn-outline">Categories</a>
+    <a href="{{ url_for('budget.new_expense') }}" class="btn btn-sm btn-primary">+ Add Expense</a>
+    <a href="{{ url_for('budget.download_monthly_pdf', year=summary.year, month=summary.month) }}"
+      class="btn btn-sm btn-outline">PDF</a>
+  </div>
+</div>
+
+<!-- Sleek Alert Banner -->
+{% if summary.alert_state == 'OVER_BUDGET' %}
+<div class="alert-banner alert-over-budget" role="alert">
+  <span><strong>Over Budget ({{ summary.utilization_percent }}%):</strong> {{ summary.alert_message }}</span>
+  <a href="{{ url_for('budget.setup', year=summary.year, month=summary.month) }}" class="btn btn-sm btn-danger">Adjust
+    Budget</a>
+</div>
+{% elif summary.alert_state == 'NEAR_LIMIT' %}
+<div class="alert-banner alert-near-limit" role="alert">
+  <span><strong>Near Limit ({{ summary.utilization_percent }}%):</strong> {{ summary.alert_message }}</span>
+  <a href="{{ url_for('budget.setup', year=summary.year, month=summary.month) }}" class="btn btn-sm btn-outline">Review
+    Budget</a>
+</div>
+{% elif summary.alert_state == 'NO_BUDGET' %}
+<div class="alert-banner alert-no-budget" role="status">
+  <span>{{ summary.alert_message }}</span>
+  <a href="{{ url_for('budget.setup', year=summary.year, month=summary.month) }}" class="btn btn-sm btn-primary">Set
+    Budget</a>
+</div>
+{% else %}
+<div class="alert-banner alert-normal" role="status">
+  <span><strong>On Track ({{ summary.utilization_percent }}%):</strong> {{ summary.alert_message }}</span>
+</div>
+{% endif %}
+
+<!-- 4 Clean KPI Cards -->
+<div class="grid grid-4 mb-3">
+  <div class="kpi-card">
+    <span class="kpi-label">Monthly Budget</span>
+    <span class="kpi-value">{{ summary.budget_amount|pkr if summary.has_budget else 'Not Set' }}</span>
+    <span class="kpi-meta">Alert at {{ summary.alert_threshold_percent }}%</span>
+  </div>
+
+  <div
+    class="kpi-card {% if summary.alert_state == 'OVER_BUDGET' %}kpi-red{% elif summary.alert_state == 'NEAR_LIMIT' %}kpi-amber{% endif %}">
+    <span class="kpi-label">Total Spent</span>
+    <span class="kpi-value">{{ summary.total_spent|pkr }}</span>
+    <span class="kpi-meta">Routine {{ summary.routine_spent|pkr }} • Trips {{ summary.trip_linked_spent|pkr }}</span>
+  </div>
+
+  <div class="kpi-card {% if summary.has_budget and summary.remaining_budget < 0 %}kpi-red{% endif %}">
+    <span class="kpi-label">Remaining</span>
+    <span class="kpi-value">{{ summary.remaining_budget|pkr if summary.has_budget else '—' }}</span>
+    <span class="kpi-meta">{{ summary.transaction_count }} transaction(s)</span>
+  </div>
+
+  <div class="kpi-card kpi-blue">
+    <span class="kpi-label">Net Savings</span>
+    <span class="kpi-value">{{ summary.net_savings|pkr if summary.net_savings is not none else '—' }}</span>
+    <span class="kpi-meta">{{ 'Income: ' + (summary.total_income|pkr) if summary.has_income else 'No income set'
+      }}</span>
+  </div>
+</div>
+
+<!-- Category Breakdown & Recent Transactions -->
+<div class="split-layout mb-3">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Category Breakdown</h2>
+      <a href="{{ url_for('budget.categories', year=summary.year, month=summary.month) }}"
+        class="btn btn-sm btn-outline">Limits</a>
+    </div>
+
+    {% if summary.category_breakdown %}
+    {% set donut_json = [] %}
+    {% for cb in summary.category_breakdown %}
+    {% set _ = donut_json.append({'category_name': cb.category_name, 'share_percent': cb.share_percent|string}) %}
+    {% endfor %}
+
+    <div style="display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center;">
+      <svg id="categoryDonutSvg" width="150" height="150" viewBox="0 0 160 160"
+        data-categories='{{ donut_json|tojson }}'>
+        <circle cx="80" cy="80" r="60" fill="transparent" stroke="#f3f4f6" stroke-width="20"></circle>
+        <text x="80" y="76" text-anchor="middle" font-size="11" fill="#6b7280" font-weight="600">USED</text>
+        <text x="80" y="94" text-anchor="middle" font-size="12" fill="#111827" font-weight="700">{{
+          summary.utilization_percent }}%</text>
+      </svg>
+
+      <div style="flex:1; min-width:210px;">
+        {% for cb in summary.category_breakdown %}
+        <div class="chart-row">
+          <div class="chart-row-header">
+            <span>
+              {{ cb.category_name }}
+              {% if cb.is_over_category_limit %}<span class="badge badge-red">Over Limit</span>{% endif %}
+            </span>
+            <span class="font-mono">{{ cb.amount|pkr }} ({{ cb.share_percent }}%)</span>
+          </div>
+          <div class="progress-track">
+            <div
+              class="progress-fill {% if cb.is_over_category_limit %}is-red{% elif cb.share_percent >= 40 %}is-amber{% endif %}"
+              style="width: {{ [cb.share_percent, 100]|min }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted">No expenses logged for {{ summary.month_name }} {{ summary.year }}.</p>
+    {% endif %}
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Expenses</h2>
+        <a href="{{ url_for('budget.expenses', year=summary.year, month=summary.month) }}"
+          class="btn btn-sm btn-outline">All</a>
+      </div>
+
+      {% if summary.recent_expenses %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <tbody>
+            {% for exp in summary.recent_expenses %}
+            <tr>
+              <td>
+                <strong>{{ exp.category.name if exp.category else 'Other' }}</strong>
+                {% if exp.trip %}<span class="badge badge-blue">{{ exp.trip.destination }}</span>{% endif %}
+                <div class="text-muted" style="font-size:0.76rem;">{{ exp.expense_date.isoformat() }}{% if exp.note %} •
+                  {{ exp.note }}{% endif %}</div>
+              </td>
+              <td class="amount-cell text-right">{{ exp.amount|pkr }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted">No expenses recorded yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Active Trips</h2>
+        <a href="{{ url_for('trips.new_trip') }}" class="btn btn-sm btn-outline">+ Plan</a>
+      </div>
+
+      {% if active_trips %}
+      {% for t in active_trips %}
+      <div class="flex-between" style="padding:0.55rem 0; border-bottom:1px solid var(--slate-100);">
+        <div>
+          <strong>{{ t.destination }}</strong>
+          <div class="text-muted" style="font-size:0.78rem;">Cap: {{ t.budget_cap|pkr }} • {{ t.status }}</div>
+        </div>
+        <a href="{{ url_for('trips.detail', trip_id=t.id) }}" class="btn btn-sm btn-outline">Open</a>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="text-muted" style="font-size:0.86rem;">No trips planned yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
